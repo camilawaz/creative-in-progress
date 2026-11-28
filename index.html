@@ -284,6 +284,26 @@
     .target-value { font-size: 26px; font-weight: 950; min-width: 28px; text-align: center; }
     .notice { padding: 14px 16px; border-radius: 14px; background: #eeeeee; font-size: 13px; line-height: 1.45; margin-top: 16px; }
 
+    /* AI suggestions panel */
+    .ai-card { padding: 22px; margin-top: 26px; }
+    .ai-card h2 { margin: 6px 0; font-size: 21px; letter-spacing: -.045em; }
+    .ai-card .button { width: 100%; margin-top: 12px; }
+    .ai-status { display: flex; align-items: center; gap: 9px; margin-top: 16px; font-size: 13px; color: var(--muted); font-weight: 700; }
+    .ai-spinner {
+      width: 15px; height: 15px; border-radius: 50%;
+      border: 2px solid rgba(0,0,0,.15); border-top-color: var(--ink);
+      animation: ai-spin .7s linear infinite;
+    }
+    @keyframes ai-spin { to { transform: rotate(360deg); } }
+    .ai-result {
+      margin: 16px 0 0; padding: 15px 16px; border-radius: 14px;
+      background: var(--paper-deep); font-size: 14px; line-height: 1.55; white-space: pre-wrap;
+    }
+    .ai-error {
+      margin: 16px 0 0; padding: 14px 16px; border-radius: 14px;
+      background: #fdecec; color: #a12222; font-size: 13px; line-height: 1.5; font-weight: 650;
+    }
+
     /* ---------------------------------------------------------
        7. Bottom navigation and dialogs
     --------------------------------------------------------- */
@@ -439,6 +459,17 @@
             <h2>Try this</h2>
             <ol class="steps" id="activitySteps"></ol>
             <div id="activityExtra"></div>
+            <section class="card ai-card" aria-labelledby="aiTitle">
+              <div class="eyebrow">Creative assistant</div>
+              <h2 id="aiTitle">Need a starting point?</h2>
+              <p class="subtle">Ask for extra ideas and tips for this activity.</p>
+              <button class="button lime" id="aiSuggestButton" type="button">Get AI suggestions <span aria-hidden="true">→</span></button>
+              <div class="ai-status hidden" id="aiStatus" role="status" aria-live="polite">
+                <span class="ai-spinner" aria-hidden="true"></span> Thinking…
+              </div>
+              <p class="ai-result hidden" id="aiResult" aria-live="polite"></p>
+              <p class="ai-error hidden" id="aiError" role="alert"></p>
+            </section>
             <div class="activity-switcher">
               <span class="subtle" id="activityPosition">1 of 10 activities</span>
               <div class="switcher-controls">
@@ -1029,6 +1060,7 @@
       if (activity.note) extra.push(`<p><em>${escapeHTML(activity.note)}</em></p>`);
       if (activity.reference) extra.push(`<p><strong>Visual reference:</strong> <a href="${activity.referenceUrl}" target="_blank" rel="noopener noreferrer">${escapeHTML(activity.reference)}</a></p>`);
       $("#activityExtra").innerHTML = extra.join("");
+      resetAIPanel();
     }
 
     function selectActivity(index) {
@@ -1205,7 +1237,76 @@
     }
 
     /* ---------------------------------------------------------
-       11. Event listeners
+       11. AI activity suggestions
+       The OpenAI key lives only on the server. The browser calls the
+       Netlify Function, which adds the key and talks to OpenAI.
+    --------------------------------------------------------- */
+    const AI_ENDPOINT = "/.netlify/functions/chat";
+
+    function resetAIPanel() {
+      $("#aiResult").textContent = "";
+      $("#aiError").textContent = "";
+      setAIState("idle");
+    }
+
+    function setAIState(state) {
+      $("#aiStatus").classList.toggle("hidden", state !== "loading");
+      $("#aiError").classList.toggle("hidden", state !== "error");
+      $("#aiResult").classList.toggle("hidden", state !== "success");
+      $("#aiSuggestButton").disabled = state === "loading";
+      $("#aiSuggestButton").setAttribute("aria-busy", state === "loading" ? "true" : "false");
+    }
+
+    function buildActivityPrompt(activity) {
+      return [
+        "You are a friendly art teacher helping someone with a short creative activity.",
+        `Activity: ${activity.title}`,
+        `Goal: ${activity.goal}`,
+        `Description: ${activity.description}`,
+        `Steps:\n${activity.steps.map((step, index) => `${index + 1}. ${step}`).join("\n")}`,
+        activity.materials?.length ? `Materials: ${activity.materials.join(", ")}` : "",
+        "Give three short, practical suggestions to make this activity more interesting, plus one idea for what to try next. Keep it under 120 words and use plain sentences."
+      ].filter(Boolean).join("\n\n");
+    }
+
+    async function requestAISuggestions() {
+      const activity = currentActivity();
+      $("#aiResult").textContent = "";
+      $("#aiError").textContent = "";
+      setAIState("loading");
+
+      try {
+        const response = await fetch(AI_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            messages: [
+              { role: "system", content: "You are a concise, encouraging creative coach for an art journaling app." },
+              { role: "user", content: buildActivityPrompt(activity) }
+            ]
+          })
+        });
+
+        let data = {};
+        try { data = await response.json(); } catch { /* non-JSON response */ }
+
+        if (!response.ok) {
+          throw new Error(data?.error || `The assistant is unavailable right now (status ${response.status}).`);
+        }
+
+        const reply = (data?.reply || "").trim();
+        if (!reply) throw new Error("The assistant returned an empty response.");
+
+        $("#aiResult").textContent = reply;
+        setAIState("success");
+      } catch (error) {
+        $("#aiError").textContent = `${error?.message || "Something went wrong."} Check your connection and try again.`;
+        setAIState("error");
+      }
+    }
+
+    /* ---------------------------------------------------------
+       12. Event listeners
     --------------------------------------------------------- */
     $$("[data-view]").forEach(button => {
       button.addEventListener("click", () => {
@@ -1242,6 +1343,7 @@
     $("#reviewSubmission").addEventListener("click", openReview);
     $("#editSubmission").addEventListener("click", () => $("#reviewDialog").close());
     $("#confirmSubmission").addEventListener("click", confirmSubmission);
+    $("#aiSuggestButton").addEventListener("click", requestAISuggestions);
 
     $$(".filter-button").forEach(button => {
       button.addEventListener("click", () => {
@@ -1280,7 +1382,7 @@
     });
 
     /* ---------------------------------------------------------
-       12. App initialisation
+       13. App initialisation
        Load saved data or create the prefilled testing profile.
     --------------------------------------------------------- */
     async function initialise() {
