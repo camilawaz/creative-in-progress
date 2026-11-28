@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f7f7f7" />
+  <title>Creative In Progress</title>
+  <style>
+    /* ---------------------------------------------------------
+       1. Design tokens and global styles
+       The visual direction follows the supplied exploration:
+       warm paper background, bold black type and vivid accents.
+    --------------------------------------------------------- */
+    :root {
+      --paper: #f7f7f7;
+      --paper-deep: #e9e9e9;
+      --ink: #171717;
+      --muted: #77736d;
+      --line: #d5d5d5;
+      --pink: #f3319b;
+      --blue: #1749f5;
+      --yellow: #ffca19;
+      --lime: #d6f21b;
+      --green: #b9df16;
+      --white: #ffffff;
+      --shadow: 0 14px 40px rgba(0, 0, 0, .08);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --content: 1120px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        var(--paper);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 3px solid rgba(23, 73, 245, .35);
+      outline-offset: 3px;
+    }
+    .serif {
+      font-family: Georgia, "Times New Roman", serif;
+      letter-spacing: -.055em;
+      font-weight: 900;
+    }
+    .app-shell { min-height: 100vh; padding-bottom: 92px; }
+    .topbar {
+      width: min(var(--content), calc(100% - 40px));
+      margin: 0 auto;
+      min-height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      border: 0;
+      background: transparent;
+      padding: 0;
+      text-align: left;
+    }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 11px;
+      background: var(--pink); transform: rotate(-8deg);
+      display: grid; place-items: center; color: white;
+      font-size: 21px; font-weight: 900;
+    }
+    .brand-name { font-size: 16px; line-height: .94; font-weight: 950; letter-spacing: -.06em; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .icon-button {
+      border: 1px solid var(--line); background: rgba(255,255,255,.88);
+      color: var(--ink); width: 42px; height: 42px; border-radius: 50%;
+      display: grid; place-items: center; font-size: 18px;
+    }
+    main { width: min(var(--content), calc(100% - 40px)); margin: 0 auto; }
+    .view { display: none; animation: appear .22s ease-out; }
+    .view.active { display: block; }
+    @keyframes appear { from { opacity: .35; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
+    /* ---------------------------------------------------------
+       2. Reusable components
+    --------------------------------------------------------- */
+    .eyebrow {
+      text-transform: uppercase; letter-spacing: .13em;
+      font-size: 11px; font-weight: 850; color: var(--muted);
+    }
+    .page-heading {
+      font-size: clamp(42px, 7vw, 76px); line-height: .88;
+      margin: 10px 0 14px; max-width: 760px;
+    }
+    .intro { color: #393733; line-height: 1.5; max-width: 600px; margin: 0; }
+    .section-heading {
+      display: flex; justify-content: space-between; align-items: end;
+      gap: 16px; margin: 34px 0 14px;
+    }
+    .section-heading h2 { margin: 0; font-size: 23px; letter-spacing: -.045em; }
+    .subtle { color: var(--muted); font-size: 13px; }
+    .card {
+      background: rgba(255,255,255,.94); border: 1px solid rgba(213,213,213,.9);
+      border-radius: var(--radius-lg); box-shadow: var(--shadow);
+    }
+    .button {
+      min-height: 48px; border: 0; border-radius: 999px; padding: 0 22px;
+      background: var(--ink); color: white; font-weight: 800;
+      display: inline-flex; justify-content: center; align-items: center; gap: 12px;
+      transition: transform .15s ease, opacity .15s ease;
+    }
+    .button:hover { transform: translateY(-1px); }
+    .button:disabled { opacity: .42; cursor: not-allowed; transform: none; }
+    .button.lime { background: var(--lime); color: var(--ink); }
+    .button.outline { background: transparent; border: 1px solid var(--line); color: var(--ink); }
+    .button.soft { background: var(--paper-deep); color: var(--ink); }
+    .text-button { border: 0; background: transparent; color: var(--ink); font-weight: 800; padding: 8px 0; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px; border-radius: 999px;
+      background: var(--lime); padding: 8px 13px; font-size: 12px; font-weight: 850;
+    }
+    .tag {
+      display: inline-flex; border: 1px solid var(--line); border-radius: 999px;
+      padding: 7px 11px; font-size: 12px; color: #514d47; background: #f5f5f5;
+    }
+    .divider { border: 0; border-top: 1px solid var(--line); margin: 18px 0; }
+
+    /* ---------------------------------------------------------
+       3. Home / weekly progress
+    --------------------------------------------------------- */
+    .hero {
+      position: relative; overflow: hidden; padding: clamp(25px, 5vw, 54px);
+      min-height: 280px; border-radius: 30px;
+      background: var(--yellow); margin-top: 8px;
+    }
+    .hero::after {
+      content: ""; position: absolute; width: 240px; height: 240px;
+      border: 35px solid var(--pink); border-radius: 46% 54% 58% 42%;
+      right: -40px; top: -112px; transform: rotate(28deg);
+    }
+    .hero-content { position: relative; z-index: 1; max-width: 580px; }
+    .hero h1 { font-size: clamp(48px, 8vw, 82px); line-height: .82; margin: 15px 0; }
+    .hero p { max-width: 440px; font-size: 17px; line-height: 1.45; margin: 0 0 20px; }
+    .hero .button { min-width: 220px; }
+    /* Weekly progress and streak are grouped into one card. */
+    .weekly-card { margin-top: 18px; padding: 22px; }
+    .weekly-title { margin: 0 0 16px; font-size: 25px; letter-spacing: -.045em; }
+    .weekly-summary { display: grid; grid-template-columns: 170px 1px minmax(0, 1fr); align-items: center; gap: 24px; }
+    .weekly-ring-wrap { display: flex; justify-content: center; align-items: center; }
+    .weekly-ring {
+      --ring-progress: 0%;
+      width: 132px; height: 132px; border-radius: 50%;
+      background: conic-gradient(var(--pink) var(--ring-progress), #e2e2e2 0);
+      display: grid; place-items: center;
+      transition: background .25s ease;
+    }
+    .weekly-ring-centre {
+      width: 108px; height: 108px; border-radius: 50%; background: var(--white);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      line-height: 1.15;
+    }
+    .weekly-ring-centre strong { font-size: 23px; letter-spacing: 0; }
+    .weekly-ring-centre strong span { font-size: 23px; letter-spacing: 0; }
+    .weekly-ring-centre > span { font-size: 14px; letter-spacing: 0; }
+    .weekly-separator { width: 1px; height: 112px; background: var(--line); }
+    .streak-summary { min-width: 0; }
+    .streak-heading { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+    .streak-flame { font-size: 32px; line-height: 1; }
+    .streak-heading h3 { margin: 0; font-size: 21px; letter-spacing: -.04em; }
+    .streak-summary p { margin: 0; max-width: 440px; color: #393733; font-size: 15px; line-height: 1.4; }
+    .week-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; margin-top: 18px; }
+    .day {
+      min-width: 0; text-align: center; padding: 10px 2px 8px; border-radius: 16px;
+      border: 1px solid var(--line); background: #f5f5f5; font-size: 13px; font-weight: 800;
+    }
+    .day .day-state { display: block; font-size: 18px; margin-top: 5px; }
+    .day.done { background: var(--lime); border-color: var(--lime); }
+    .day.today { background: var(--ink); color: white; border: 1px solid var(--ink); }
+    .day.today.done { background: var(--ink); border-color: var(--ink); }
+    .activity-preview {
+      display: grid; grid-template-columns: 180px 1fr; overflow: hidden;
+    }
+    .art-tile { min-height: 170px; position: relative; overflow: hidden; background: #eeeeee; }
+    .art-tile::before, .art-tile::after { content: ""; position: absolute; }
+    .art-tile::before { width: 145px; height: 145px; border: 19px solid var(--blue); border-radius: 50%; left: 20px; top: 32px; }
+    .art-tile::after { width: 100px; height: 100px; background: var(--pink); border-radius: 48% 52% 32% 68%; right: -20px; top: -25px; transform: rotate(30deg); }
+    .preview-copy { padding: 20px; display: flex; flex-direction: column; justify-content: center; }
+    .preview-copy h3 { margin: 8px 0; font-size: 23px; letter-spacing: -.04em; }
+    .preview-copy p { margin: 0 0 12px; color: var(--muted); font-size: 13px; line-height: 1.4; }
+
+    /* ---------------------------------------------------------
+       4. Activity detail and submission
+    --------------------------------------------------------- */
+    .back-link { border: 0; background: transparent; padding: 8px 0; font-weight: 800; margin: 8px 0 14px; }
+    .activity-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(280px, .9fr); gap: 28px; align-items: start; }
+    .activity-title { font-size: clamp(42px, 7vw, 68px); line-height: .88; margin: 12px 0; }
+    .activity-description { font-size: 17px; line-height: 1.5; max-width: 650px; }
+    .activity-meta { display: flex; flex-wrap: wrap; gap: 9px; margin: 18px 0; }
+    .goal-panel { padding: 17px 18px; border-radius: 16px; background: var(--lime); margin: 20px 0; }
+    .goal-panel strong { display: block; margin-bottom: 5px; }
+    .steps { list-style: none; padding: 0; margin: 18px 0 0; counter-reset: steps; }
+    .steps li { counter-increment: steps; display: grid; grid-template-columns: 34px 1fr; gap: 12px; margin: 0 0 15px; line-height: 1.45; }
+    .steps li::before {
+      content: counter(steps); width: 30px; height: 30px; border-radius: 50%;
+      background: var(--lime); display: grid; place-items: center; font-weight: 900;
+    }
+    .activity-aside { position: sticky; top: 18px; }
+    .aside-art {
+      height: 245px; border-radius: 22px; overflow: hidden; position: relative;
+      background: linear-gradient(135deg, #eeeeee, #ffffff);
+    }
+    .aside-art .shape-a { position: absolute; width: 190px; height: 190px; border: 25px solid var(--blue); border-radius: 50%; left: 10%; top: 18%; }
+    .aside-art .shape-b { position: absolute; width: 120px; height: 120px; background: var(--yellow); border-radius: 35% 65% 54% 46%; right: 4%; top: -10%; transform: rotate(25deg); }
+    .aside-art .shape-c { position: absolute; width: 85px; height: 85px; background: var(--pink); border-radius: 50%; right: 12%; bottom: -10%; }
+    .aside-content { padding: 20px; }
+    .aside-content h3 { margin: 0 0 14px; }
+    .material-list { display: flex; flex-wrap: wrap; gap: 7px; }
+    .activity-switcher { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 18px 0 0; }
+    .switcher-controls { display: flex; gap: 7px; }
+    .small-round { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--white); font-size: 18px; }
+    .submission-card { padding: 24px; margin-top: 24px; }
+    .submission-card h2 { margin: 0 0 7px; font-size: 25px; }
+    .upload-zone {
+      border: 1.5px dashed #b8b8b8; border-radius: 18px; min-height: 190px;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      text-align: center; padding: 20px; background: #f5f5f5; gap: 8px;
+    }
+    .upload-icon { font-size: 34px; }
+    .upload-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
+    .file-input { display: none; }
+    .image-preview { max-width: 100%; max-height: 340px; object-fit: contain; border-radius: 12px; margin-top: 12px; }
+    .field-label { display: flex; justify-content: space-between; gap: 12px; font-weight: 850; margin: 22px 0 8px; }
+    textarea {
+      width: 100%; min-height: 100px; resize: vertical; border: 1px solid var(--line);
+      border-radius: 14px; padding: 14px; background: #f5f5f5; color: var(--ink);
+    }
+    .submission-footer { display: flex; justify-content: flex-end; margin-top: 18px; }
+    .review-summary { background: var(--paper-deep); padding: 16px; border-radius: 14px; margin: 18px 0; }
+    .review-summary img { max-width: 100%; max-height: 240px; object-fit: contain; border-radius: 10px; display: block; margin-top: 10px; }
+
+    /* ---------------------------------------------------------
+       5. Journal and activity history
+    --------------------------------------------------------- */
+    .journal-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin: 25px 0 18px; }
+    .filter-button {
+      border: 1px solid #a9a9a9; background: transparent; color: var(--ink);
+      border-radius: 999px; padding: 9px 16px; font-size: 12px; font-weight: 800;
+    }
+    .filter-button.active { background: var(--ink); color: white; border-color: var(--ink); }
+    .journal-list { display: grid; gap: 10px; }
+    .journal-item {
+      display: grid; grid-template-columns: 112px 1fr auto; gap: 16px; align-items: center;
+      padding: 12px; border-radius: 18px; background: rgba(255,255,255,.88);
+      border: 1px solid var(--line);
+    }
+    .journal-thumb { height: 94px; border-radius: 12px; background: var(--paper-deep); overflow: hidden; display: grid; place-items: center; }
+    .journal-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .thumb-placeholder { font-size: 30px; }
+    .journal-item h3 { margin: 0 0 5px; font-size: 18px; letter-spacing: -.035em; }
+    .journal-item p { margin: 0 0 7px; color: var(--muted); font-size: 13px; }
+    .journal-date { color: var(--muted); font-size: 12px; }
+    .bookmark-button { border: 0; background: transparent; font-size: 22px; padding: 8px; color: var(--ink); }
+    .empty-state { text-align: center; padding: 52px 20px; border: 1px dashed #b8b8b8; border-radius: 20px; }
+    .empty-state .empty-icon { font-size: 36px; margin-bottom: 10px; }
+
+    /* ---------------------------------------------------------
+       6. Profile / test configuration
+    --------------------------------------------------------- */
+    .profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 25px; }
+    .profile-card { padding: 22px; }
+    .profile-card h2 { margin: 0 0 14px; font-size: 21px; }
+    .profile-card p { color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .target-control { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+    .target-control input { width: 100%; accent-color: var(--pink); }
+    .target-value { font-size: 26px; font-weight: 950; min-width: 28px; text-align: center; }
+    .notice { padding: 14px 16px; border-radius: 14px; background: #eeeeee; font-size: 13px; line-height: 1.45; margin-top: 16px; }
+
+    /* ---------------------------------------------------------
+       7. Bottom navigation and dialogs
+    --------------------------------------------------------- */
+    .bottom-nav {
+      position: fixed; z-index: 20; bottom: 0; left: 0; right: 0;
+      background: rgba(247,247,247,.96); backdrop-filter: blur(14px);
+      border-top: 1px solid var(--line); padding: 9px 12px max(9px, env(safe-area-inset-bottom));
+      display: flex; justify-content: center; gap: 8px;
+    }
+    .nav-button {
+      border: 0; background: transparent; border-radius: 16px; min-width: 78px;
+      padding: 7px 13px; color: var(--ink); display: flex; flex-direction: column;
+      align-items: center; gap: 3px; font-size: 11px; font-weight: 750;
+    }
+    .nav-button .nav-icon { font-size: 21px; line-height: 1; }
+    .nav-button.active { background: var(--lime); }
+    dialog {
+      width: min(520px, calc(100% - 28px)); border: 1px solid var(--line);
+      border-radius: 22px; padding: 25px; background: var(--paper); color: var(--ink);
+      box-shadow: 0 25px 90px rgba(0,0,0,.25);
+    }
+    dialog::backdrop { background: rgba(20,18,15,.45); backdrop-filter: blur(3px); }
+    dialog h2 { margin: 0 0 8px; font-size: 26px; }
+    dialog p { color: #514d47; line-height: 1.5; }
+    .dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+    .toast {
+      position: fixed; z-index: 50; left: 50%; bottom: 100px; transform: translate(-50%, 15px);
+      background: var(--ink); color: white; padding: 12px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 750; opacity: 0; pointer-events: none; transition: .2s ease;
+      max-width: calc(100% - 30px); text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .hidden { display: none !important; }
+
+    /* ---------------------------------------------------------
+       8. Responsive layout
+    --------------------------------------------------------- */
+    @media (max-width: 760px) {
+      .topbar, main { width: min(100% - 28px, var(--content)); }
+      .topbar { min-height: 68px; }
+      .hero { min-height: 320px; padding: 28px 23px; }
+      .hero-content { width: 100%; }
+      .hero .button { width: 100%; min-width: 0; }
+      .hero::after { width: 175px; height: 175px; right: -75px; top: -60px; border-width: 24px; }
+      .activity-layout, .profile-grid { grid-template-columns: 1fr; }
+      .weekly-card { padding: 18px; }
+      .weekly-summary { grid-template-columns: 125px 1px minmax(0, 1fr); gap: 15px; }
+      .weekly-ring { width: 112px; height: 112px; }
+      .weekly-ring-centre { width: 91px; height: 91px; }
+      .weekly-ring-centre strong { font-size: 23px; letter-spacing: 0; }
+      .weekly-separator { height: 96px; }
+      .streak-heading { gap: 8px; }
+      .streak-heading h3 { font-size: 17px; }
+      .streak-summary p { font-size: 13px; }
+      .activity-aside { position: static; grid-row: 1; }
+      .aside-art { height: 190px; }
+      .activity-preview { grid-template-columns: 112px 1fr; }
+      .art-tile { min-height: 145px; }
+      .art-tile::before { width: 105px; height: 105px; border-width: 15px; left: 7px; }
+      .journal-item { grid-template-columns: 82px 1fr auto; gap: 10px; padding: 9px; }
+      .journal-thumb { height: 78px; }
+      .journal-item h3 { font-size: 15px; }
+      .journal-item p { font-size: 12px; }
+      .nav-button { min-width: 0; flex: 1; max-width: 100px; padding: 7px 8px; }
+      .page-heading { font-size: 52px; }
+    }
+    @media (max-width: 390px) {
+      .weekly-summary { grid-template-columns: 104px 1px minmax(0, 1fr); gap: 10px; }
+      .weekly-ring { width: 98px; height: 98px; }
+      .weekly-ring-centre { width: 80px; height: 80px; }
+      .weekly-ring-centre strong { font-size: 23px; letter-spacing: 0; }
+      .weekly-title { font-size: 22px; }
+      .streak-flame { font-size: 25px; }
+      .streak-heading h3 { font-size: 15px; }
+      .streak-summary p { font-size: 12px; }
+      .week-days { gap: 4px; }
+      .day { font-size: 10px; }
+      .journal-item { grid-template-columns: 68px 1fr auto; }
+      .journal-thumb { height: 68px; }
+      .nav-button { font-size: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Shared header -->
+    <header class="topbar">
+      <button class="brand" type="button" data-view="home" aria-label="Creative In Progress home">
+        <span class="brand-mark">✳</span>
+        <span class="brand-name">Creative<br>In Progress</span>
+      </button>
+      <div class="top-actions">
+        <span class="eyebrow" id="todayLabel"></span>
+      </div>
+    </header>
+
+    <main>
+      <!-- HOME VIEW -->
+      <section class="view active" id="homeView" aria-labelledby="homeTitle">
+        <div class="hero">
+          <div class="hero-content">
+            <div class="eyebrow">A little time to make something</div>
+            <h1 class="serif" id="homeTitle">Hey,<br>Camila.</h1>
+            <p>Another day to create, explore and see where it takes you.</p>
+            <button class="button" id="startToday">View today's activity <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+
+        <section class="card weekly-card" aria-label="Weekly creative progress">
+          <h2 class="weekly-title">This week</h2>
+          <div class="weekly-summary">
+            <div class="weekly-ring-wrap">
+              <div class="weekly-ring" id="weeklyRing" role="img" aria-label="0 of 7 days with creative activity">
+                <div class="weekly-ring-centre">
+                  <strong><span id="weeklyCount">0</span>/7</strong>
+                  <span>days</span>
+                </div>
+              </div>
+            </div>
+            <div class="weekly-separator" aria-hidden="true"></div>
+            <div class="streak-summary">
+              <div class="streak-heading">
+                <span class="streak-flame" aria-hidden="true">🔥</span>
+                <h3><span id="streakCount">0</span> day streak</h3>
+              </div>
+              <p id="streakMessage">You've created on 0 days so far. Keep the momentum!</p>
+            </div>
+          </div>
+          <div class="week-days" id="weekDays" aria-label="Weekly activity progress"></div>
+        </section>
+
+        <div class="section-heading">
+          <h2>Recent work</h2>
+          <button class="text-button" data-view="journal">View journal →</button>
+        </div>
+        <div id="recentWork" class="journal-list"></div>
+      </section>
+
+      <!-- ACTIVITY VIEW -->
+      <section class="view" id="activityView" aria-labelledby="activityTitle">
+        <button class="back-link" type="button" data-view="home">← Back home</button>
+        <div class="activity-layout">
+          <div>
+            <div class="eyebrow" id="activityNumber">Activity 01 / 10</div>
+            <h1 class="serif activity-title" id="activityTitle">Don't lift your pen</h1>
+            <p class="activity-description" id="activityDescription"></p>
+            <div class="activity-meta">
+              <span class="tag" id="activityDuration">◷ 15–20 min</span>
+              <span class="tag" id="activityMedium">✎ Black pen</span>
+              <span class="tag" id="activityCategory">Mindfulness drawing</span>
+            </div>
+            <div class="goal-panel"><strong>Your creative goal</strong><span id="activityGoal"></span></div>
+            <h2>Try this</h2>
+            <ol class="steps" id="activitySteps"></ol>
+            <div id="activityExtra"></div>
+            <div class="activity-switcher">
+              <span class="subtle" id="activityPosition">1 of 10 activities</span>
+              <div class="switcher-controls">
+                <button class="small-round" id="previousActivity" aria-label="Previous activity">←</button>
+                <button class="small-round" id="nextActivity" aria-label="Next activity">→</button>
+              </div>
+            </div>
+          </div>
+          <aside class="card activity-aside">
+            <div class="aside-art" aria-hidden="true"><span class="shape-a"></span><span class="shape-b"></span><span class="shape-c"></span></div>
+            <div class="aside-content">
+              <div class="eyebrow">You'll need</div>
+              <h3>Materials</h3>
+              <div class="material-list" id="activityMaterials"></div>
+              <hr class="divider">
+              <p class="subtle">Estimated time includes getting set up and making your work. There is no timer or time limit.</p>
+              <button class="button lime" style="width:100%; margin-top:8px" id="startSubmission">Add your creation <span>→</span></button>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Submission form: image is required; reflection is optional. -->
+        <section class="card submission-card hidden" id="submissionPanel">
+          <h2>Add your creation</h2>
+          <p class="subtle">Document your work and capture what you explored in this session.</p>
+          <div class="upload-zone" id="uploadZone">
+            <div class="upload-icon" aria-hidden="true">▧</div>
+            <strong id="uploadPrompt">Upload your artwork or take a photo</strong>
+            <span class="subtle">Your image stays in this browser on this device.</span>
+            <div class="upload-actions">
+              <label class="button outline" for="cameraInput">◎ Take photo</label>
+              <label class="button outline" for="fileInput">▧ Choose file</label>
+            </div>
+            <input class="file-input" id="cameraInput" type="file" accept="image/*" capture="environment">
+            <input class="file-input" id="fileInput" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif">
+            <img id="imagePreview" class="image-preview hidden" alt="Preview of your artwork">
+            <button class="text-button hidden" id="removeImage" type="button">Remove image</button>
+          </div>
+          <label class="field-label" for="reflection">What did you discover? <span class="subtle">Optional</span></label>
+          <textarea id="reflection" placeholder="Jot down a few thoughts, surprises or ideas for next time..."></textarea>
+          <div class="submission-footer">
+            <button class="button" id="reviewSubmission" disabled>Review submission →</button>
+          </div>
+        </section>
+      </section>
+
+      <!-- JOURNAL VIEW -->
+      <section class="view" id="journalView" aria-labelledby="journalTitle">
+        <div class="eyebrow">Your creative archive</div>
+        <h1 class="serif page-heading" id="journalTitle">Creative<br>Journal</h1>
+        <p class="intro">A space to revisit your process, ideas and creations.</p>
+        <div class="journal-toolbar" role="group" aria-label="Filter journal entries">
+          <button class="filter-button active" data-filter="recent">Recent</button>
+          <button class="filter-button" data-filter="all">All</button>
+          <button class="filter-button" data-filter="favourites">Favourites</button>
+        </div>
+        <div class="journal-list" id="journalList"></div>
+      </section>
+
+      <!-- READ-ONLY JOURNAL DETAIL -->
+      <section class="view" id="detailView" aria-labelledby="detailTitle">
+        <button class="back-link" type="button" data-view="journal">← Back to journal</button>
+        <div class="eyebrow">Completed activity</div>
+        <h1 class="serif activity-title" id="detailTitle"></h1>
+        <p class="subtle" id="detailDate"></p>
+        <div class="card submission-card">
+          <img id="detailImage" class="image-preview" alt="Submitted artwork">
+          <h3>What did you discover?</h3>
+          <p id="detailReflection" class="intro"></p>
+          <hr class="divider">
+          <div class="eyebrow">Original activity</div>
+          <p id="detailGoal"></p>
+          <ol class="steps" id="detailSteps"></ol>
+        </div>
+      </section>
+
+      <!-- PROFILE VIEW: prefilled test profile, not onboarding -->
+      <section class="view" id="profileView" aria-labelledby="profileTitle">
+        <div class="eyebrow">Test profile</div>
+        <h1 class="serif page-heading" id="profileTitle">Your creative<br>practice</h1>
+        <p class="intro">This prototype is preloaded with the onboarding simulation data. There is no onboarding flow in this version.</p>
+        <div class="profile-grid">
+          <section class="card profile-card">
+            <h2>Physical materials</h2>
+            <div class="material-list" id="profileMaterials"></div>
+          </section>
+          <section class="card profile-card">
+            <h2>Digital tools</h2>
+            <div class="material-list" id="profileTools"></div>
+          </section>
+          <section class="card profile-card">
+            <h2>Weekly target</h2>
+            <p>Choose a flexible number of creative sessions. You can exceed your target.</p>
+            <div class="target-control">
+              <input id="targetSlider" type="range" min="1" max="7" step="1" value="5">
+              <span class="target-value" id="targetValue">5</span>
+            </div>
+          </section>
+          <section class="card profile-card">
+            <h2>Activity duration</h2>
+            <p>Activities in this test set range from 15 to 30 minutes, matching the selected onboarding preference.</p>
+            <span class="pill">15–30 minutes</span>
+            <div class="notice"><strong>Testing mode:</strong> all 10 approved example activities are available on every day of the week. This deliberately bypasses the normal daily generation limit.</div>
+          </section>
+        </div>
+        <div class="section-heading"><h2>Local data</h2></div>
+        <section class="card profile-card">
+          <p>Your activities, uploaded artwork and reflections are stored in this browser. They are not uploaded to a server. Clearing browser data can permanently remove them.</p>
+          <button class="button outline" id="deleteAllData">Delete all app data</button>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <!-- Persistent bottom navigation -->
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <button class="nav-button active" data-view="home"><span class="nav-icon">⌂</span>Home</button>
+    <button class="nav-button" data-view="activity"><span class="nav-icon">◉</span>Activity</button>
+    <button class="nav-button" data-view="journal"><span class="nav-icon">▣</span>Journal</button>
+    <button class="nav-button" data-view="profile"><span class="nav-icon">♙</span>Profile</button>
+  </nav>
+
+  <!-- Confirmation dialog used before committing a submission -->
+  <dialog id="reviewDialog">
+    <div class="eyebrow">One last look</div>
+    <h2>Review your creation</h2>
+    <p>Once you confirm, this activity will be marked as complete and added to your journal.</p>
+    <div class="review-summary">
+      <strong id="reviewActivityTitle"></strong>
+      <div id="reviewReflection" class="subtle" style="margin-top:7px"></div>
+      <img id="reviewImage" alt="Artwork ready to submit">
+    </div>
+    <div class="dialog-actions">
+      <button class="button outline" id="editSubmission">Keep editing</button>
+      <button class="button lime" id="confirmSubmission">Confirm submission ✓</button>
+    </div>
+  </dialog>
+
+  <dialog id="deleteDialog">
+    <h2>Delete all app data?</h2>
+    <p>This permanently removes your saved activities, artwork, reflections and progress from this browser. This cannot be undone.</p>
+    <div class="dialog-actions">
+      <button class="button outline" id="cancelDelete">Cancel</button>
+      <button class="button" id="confirmDelete">Delete everything</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    "use strict";
+
+    /* ---------------------------------------------------------
+       1. Seed data
+       These are the 10 activities supplied in Generation test 05.
+       The wording, goals, steps and starting points are retained.
+    --------------------------------------------------------- */
+    const ACTIVITIES = [
+      {
+        id: "a01", title: "Don't lift your pen", duration: "15–20 min", minutes: 20,
+        medium: "Black pen", category: "Mindfulness drawing",
+        goal: "Practise observation and hand-eye coordination through continuous-line drawing.",
+        description: "Slow down and observe an everyday object through a continuous-line drawing exercise.",
+        materials: ["Black pen", "Paper"],
+        steps: [
+          "Choose an everyday object: a mug, pair of glasses, keys or a small bottle.",
+          "Look at the object rather than your paper.",
+          "Draw its outline without lifting your pen.",
+          "Repeat three times, changing your approach each time.",
+          "Add details or patterns to your favourite version."
+        ],
+        startingPoint: "A coffee mug is a good subject because its handle, curves and proportions offer interesting challenges.",
+        note: "Don't worry about accuracy. The interesting part is seeing how your drawing changes when you keep moving.",
+        reference: "One line drawing of a cup of black coffee",
+        referenceUrl: "https://images.openai.com/static-rsc-4/PLo-pmn84yqFBgcoMQDz745aI2dTk0xRVGbUr0rmlsNaHWPAuuhmb1d1ATcsQbQiGm2A3hTcyo82eMxb5zWQL8nLI9ATLB3-Fkd2sG1AXupW6j3OcBMhDYfeSYAEli4pKI5CmF8mQpn92FdEVkPkqhHy_I0wiIiRu0wTzUqamv2-r5ffFw3s_CPivaDQVtYW?purpose=inline&utm_source=chatgpt.com"
+      },
+      {
+        id: "a02", title: "Fruit, but make it colourful", duration: "20–25 min", minutes: 25,
+        medium: "Watercolour", category: "Colour exploration",
+        goal: "Experiment with colour mixing, loose shapes and watercolour texture.",
+        description: "Paint a small fruit study using loose washes, colour mixing and watercolour texture.",
+        materials: ["Watercolour set", "Brushes", "Paper"],
+        steps: [
+          "Choose two or three fruits. Think lemons, oranges, pears or cherries.",
+          "Sketch their basic silhouettes lightly.",
+          "Paint each fruit using loose washes rather than trying to reproduce every detail.",
+          "Experiment with layering colours while the paint is wet and after it dries.",
+          "Add a few details using a more concentrated pigment."
+        ],
+        palette: "Try yellow, coral and warm pink, or olive green, burgundy and ochre. You can also use the colours you observe in your actual fruit.",
+        note: "Let the watercolour do some of the work. Uneven edges and colour variations are part of the result.",
+        reference: "Fruits in Red Original, Carolyn Gavin",
+        referenceUrl: "https://images.openai.com/static-rsc-4/96I4YLh7XKEv2_e6OkRVFejhEa65jfal94kJUcHLUwiScN49On6XgUQHV-VwG9ZuFnkWMBA_WFAr6AayNlfUnwgRMMUu3h9O6oSMuSnnQVynd-fYjBAb6cFzZlBwgvt19TOUukyRzEoMo0y6adMpfNZlPOnEvbJIMeArJq2_nJA?purpose=inline&utm_source=chatgpt.com"
+      },
+      {
+        id: "a03", title: "One letter, many personalities", duration: "20 min", minutes: 20,
+        medium: "Posca pens or brush pens", category: "Typography",
+        goal: "Explore how changing the structure of a letter changes its personality.",
+        description: "Treat a letter as an illustration and explore how its structure can change its personality.",
+        materials: ["Posca / acrylic markers", "Brush pens", "Paper"],
+        steps: [
+          "Pick one letter. A, G, R, S and M are good starting points.",
+          "Draw it five different ways.",
+          "Experiment with proportions, thickness, curves, angles and decorative details.",
+          "Choose one version and enlarge it.",
+          "Add a contrasting background or a few simple graphic elements."
+        ],
+        startingPoint: "Try making one version very geometric, another rounded and another exaggerated or playful.",
+        note: "Think of the letter as an illustration, not just something you write.",
+        reference: "Overlapping letters",
+        referenceUrl: "https://images.openai.com/static-rsc-4/zJ3rbJs7LqA5QqgkP-nclIHwA2H1CEW8RzkO-QwZxESooP4iDQEJhqseol619HbuZaupQD-o44TsU-YZCGCFM0zFZQr6kdUTeBLJjaQuDqDAMHzVK0Ju78scW0Uwn3hPKtlF7fl5C3twca4J3gnmZ9reX_F5b_i4qAHZDq_oJDc?purpose=inline&utm_source=chatgpt.com"
+      },
+      {
+        id: "a04", title: "Design a shop that sells something unusual", duration: "25–30 min", minutes: 30,
+        medium: "Paper craft", category: "Creative project",
+        goal: "Explore composition and storytelling through cut-paper illustration.",
+        description: "Build a tiny illustrated world around an imaginary shop and the unusual things it sells.",
+        materials: ["Coloured paper", "Scissors", "Glue stick", "Paper"],
+        steps: [
+          "Invent a shop with an unusual purpose: a shop selling dreams, tiny clouds, lost objects or imaginary pets.",
+          "Cut a large rectangle for the shopfront.",
+          "Add a door, window, sign and awning using simple paper shapes.",
+          "Include three small details that tell us what the shop sells.",
+          "Arrange everything on a contrasting background and glue it down."
+        ],
+        startingPoint: "Try a muted background with a few brighter details, or go for a bold combination of contrasting colours.",
+        note: "You don't need to make a realistic building. Think of it as a tiny illustrated world.",
+        reference: "10 Ways to Use Acrylograph Pens, Archer and Olive",
+        referenceUrl: "https://images.openai.com/static-rsc-4/5KBfNoGPwPHcFR_ZAlW4u5bXUor1PGXvipAnVXEh9GY6N6TtlOKsz1MOXCeZD038gLSxpIIAFA09euAWtppNTEC4kDcOxGGb9OHe3aT4P_AHvJZ2fOPGIc2zcOE8j6ZlgUF2ruJUzQWGn_3yTPN1hzQTvbd6GD9B8CQlrgZicUI?purpose=inline&utm_source=chatgpt.com"
+      },
+      {
+        id: "a05", title: "Invent a flower", duration: "20 min", minutes: 20,
+        medium: "Posca pens", category: "Illustration",
+        goal: "Explore shape and visual variation through playful illustration.",
+        description: "Invent a flower that doesn't need to exist in nature, using unexpected silhouettes and patterns.",
+        materials: ["Posca / acrylic markers", "Paper"],
+        steps: [
+          "Draw six different flower silhouettes using circles, triangles, wavy lines and irregular shapes.",
+          "Choose your favourite.",
+          "Develop it into a larger illustration, experimenting with unusual petals, stems or centres.",
+          "Add simple patterns inside the petals.",
+          "Finish with a few small details around the flower."
+        ],
+        palette: "Try lilac, orange and pale blue, or terracotta, pink and dark green. Alternatively, work with just two colours.",
+        note: "The flower doesn't need to exist in nature. Make something completely imaginary.",
+        reference: "10 Ways to Use Acrylograph Pens, Archer and Olive",
+        referenceUrl: "https://images.openai.com/static-rsc-4/5KBfNoGPwPHcFR_ZAlW4u5bXUor1PGXvipAnVXEh9GY6N6TtlOKsz1MOXCeZD038gLSxpIIAFA09euAWtppNTEC4kDcOxGGb9OHe3aT4P_AHvJZ2fOPGIc2zcOE8j6ZlgUF2ruJUzQWGn_3yTPN1hzQTvbd6GD9B8CQlrgZicUI?purpose=inline&utm_source=chatgpt.com"
+      },
+      {
+        id: "a06", title: "An ordinary object, an extraordinary poster", duration: "25 min", minutes: 25,
+        medium: "Procreate", category: "Digital illustration",
+        goal: "Turn a familiar object into the main subject of a graphic composition.",
+        description: "Create a graphic poster in Procreate with one familiar object as its main subject.",
+        materials: ["iPad", "Apple Pencil", "Procreate"],
+        steps: [
+          "Choose one object: a perfume bottle, chair, coffee cup, lamp or pair of sunglasses.",
+          "Create a simple canvas in Procreate.",
+          "Draw the object using basic shapes and solid colour areas.",
+          "Add a short title or phrase that gives the poster a personality.",
+          "Experiment with scale and placement. Let the object take up most of the canvas."
+        ],
+        startingPoint: "Try an oversized object with a small amount of typography. You could use a warm neutral palette or a more unexpected combination of colours.",
+        note: "Focus on composition rather than detailed realism. Use Procreate's standard brushes and basic shapes; no special brushes required.",
+        reference: "Drawing the aroma of a perfume, S Moda / EL PAÍS",
+        referenceUrl: "https://images.openai.com/static-rsc-4/CKHwa5rbiC_tr0SeGpxvfUlRFmTE_C4DiyWpzr64_byonRNBqAWujg8xtocTZBzzWM-ZWAgk3tn0oSfUPK4_QS7AOVsNpeo-ARcUKUYAY7_DFBwrx13Zx6U0xUIQb0TUuNka4B_B6H9j2xQ6MOD-V8AItMgtIJPwuguVDbs3P68?purpose=inline&utm_source=chatgpt.com"
+      },
+      {
+        id: "a07", title: "Make the letters dance", duration: "15–20 min", minutes: 20,
+        medium: "Brush pen", category: "Lettering exercise",
+        goal: "Explore rhythm and movement in lettering.",
+        description: "Give a short word a sense of movement by changing the scale, shape and baseline of its letters.",
+        materials: ["Brush pens", "Paper"],
+        steps: [
+          "Choose a short word: Hello, Magic, Happy, Move or Again.",
+          "Write it in your usual handwriting.",
+          "Rewrite it with exaggerated letter heights and sizes.",
+          "Experiment with letters that stretch, overlap or connect.",
+          "Try one final version with a more expressive baseline."
+        ],
+        startingPoint: "Imagine the letters are moving. Some might bounce, lean, stretch or appear to float.",
+        note: "The goal is to experiment with letter structure, not produce perfect calligraphy.",
+        reference: "Hand-Lettering Creations by Jelvin Base, Inspiration Grid",
+        referenceUrl: "https://images.openai.com/static-rsc-4/zl8OsC-IXI1FhrxYuA3Fuk40hj3S1_AVs4U9YsxikSjItR1ItU4V_Zw51gvDHbjltmHttqAQYdJv9n8hkF84eP48qUVeN14ddRb1BXvMWFacNOaOT_PS_QhvyebXcePvm-SVTNgKZq6-ycCAK7SY1HhxEVVOW2wLvZoz-ZfqQ6E?purpose=inline&utm_source=chatgpt.com"
+      },
+      {
+        id: "a08", title: "A pattern made from one shape", duration: "15–20 min", minutes: 20,
+        medium: "Black pen or Posca", category: "Mindfulness drawing",
+        goal: "Explore repetition, rhythm and variation using a single basic shape.",
+        description: "Fill a page with one repeating shape and notice how small changes affect the overall pattern.",
+        materials: ["Black pen or Posca", "Paper"],
+        steps: [
+          "Choose a simple shape: circle, square, arch, triangle or wavy line.",
+          "Fill a page by repeating that shape.",
+          "Change its size, direction and spacing as you go.",
+          "Introduce small variations, such as filling some shapes with dots or lines.",
+          "Notice how the overall pattern changes."
+        ],
+        startingPoint: "Try keeping the shapes close together in one area and spreading them out in another.",
+        note: "This is an open-ended drawing exercise. There is no final composition you need to reach.",
+        reference: "Mengenal Seni Zentangle: Seni Menggambar Pola Abstrak yang Menenangkan",
+        referenceUrl: "https://images.openai.com/static-rsc-4/kMNV-RkmMdKYyPjDGLpFgveMZ3rOCVJMTd9g08aF_R4P1HoDGKav-z_iaQrh3yhpMDLa--mS6pBYIqBxHAFSrXFsc3mGQIm9kbday7KWbkkbbRB0C19Vpp7J01jWu-_SN9KnasqBmSL4-WiEvmmoWAaCDVJNE4t9BR5EqffGqd0?purpose=inline&utm_source=chatgpt.com"
+      },
+      {
+        id: "a09", title: "A little fish print", duration: "25–30 min", minutes: 30,
+        medium: "Lino-cutting materials", category: "Printmaking",
+        goal: "Explore bold silhouettes and positive/negative space through a small print.",
+        description: "Create a simple fish silhouette and translate it into a small lino print.",
+        materials: ["Lino-cutting materials", "Printing ink", "Paper"],
+        steps: [
+          "Sketch a simple fish silhouette with a distinctive tail and fins.",
+          "Add only a few details, such as an eye or scales.",
+          "Transfer the design onto your lino block.",
+          "Carve away the areas that should remain unprinted.",
+          "Ink the block and make a test print."
+        ],
+        startingPoint: "Think of a sardine illustration or a very simplified imaginary fish. Keep the details large enough to carve clearly.",
+        note: "Include a short lino-cutting tutorial covering safe tool handling and carving direction. Allow additional time if you need to revisit the technique.",
+        reference: "Blue Sardines Linocut Print, Etsy",
+        referenceUrl: "https://images.openai.com/static-rsc-4/0vAfC46I_LGBQg1gP5YM8aONP6UMnWvenUsaMsS_1waXvxa5W1A1L5qw_6Qh3uDe6xW4YThnwv1JNe6sPkarxG9d69ga2ajGBGW9IH6uOEm5OtK5NmzBzoT5lvFAFfaR-F0WsKBxKHUrIHn7uKd5KD0kqEVoSNnOFz2HdqOOoC0?purpose=inline&utm_source=chatgpt.com"
+      },
+      {
+        id: "a10", title: "A card built from shapes", duration: "25–30 min", minutes: 30,
+        medium: "Cricut", category: "Paper craft",
+        goal: "Explore composition and layering through a small paper-cut design.",
+        description: "Create a small card using overlapping cut-paper shapes and a short handwritten message.",
+        materials: ["Cricut", "Coloured paper", "Glue stick", "Card"],
+        steps: [
+          "Choose a simple theme: celebration, friendship, new beginnings or just because.",
+          "Select three basic shapes: circles, arches, wavy forms or stars.",
+          "Create a composition using overlapping shapes.",
+          "Use your Cricut to cut the shapes from coloured paper.",
+          "Layer them onto a folded card and add a short handwritten message."
+        ],
+        startingPoint: "Try a large central shape with smaller elements around it. Choose a palette that suits the occasion, or experiment with an unexpected combination.",
+        note: "The composition should work even without the message. Let the shapes do most of the visual work.",
+        reference: "Minimalist Abstract Greeting Cards, Redbubble",
+        referenceUrl: "https://images.openai.com/static-rsc-4/IMvh2LyCw1E3d4hL-VIX5_1PVsRn9X93jMk8ApRKD8FkVoIzytL63alVKd-npbnBEhnlqWdFNS8LOHNlUD7zHgKs-jBrkHj92vtGIeAGNzYXoF9riiT-xolJGXRBhS8LMeBc6PAgSEUq2oPuEHJCc1xnph4xSCeH_Lp2M7WNSd8?purpose=inline&utm_source=chatgpt.com"
+      }
+    ];
+
+    /* ---------------------------------------------------------
+       2. Test profile
+       Values are taken directly from the supplied onboarding data.
+    --------------------------------------------------------- */
+    const DEFAULT_PROFILE = {
+      physicalMaterials: [
+        "Posca / acrylic markers", "Acrylic paint", "Brush pens", "Watercolour set",
+        "Parallel pen", "Screen-printing materials", "Lino-cutting materials", "Brushes"
+      ],
+      digitalTools: ["iPad", "Apple Pencil", "Canva", "Procreate"],
+      weeklyTarget: 5,
+      minDuration: 15,
+      maxDuration: 30
+    };
+
+    /* ---------------------------------------------------------
+       3. IndexedDB storage layer
+       A single object store keeps the prototype straightforward.
+       The record contains profile, completed entries and settings.
+       Artwork is stored as a Blob in the same database, not uploaded.
+    --------------------------------------------------------- */
+    const DB_NAME = "creative-in-progress";
+    const DB_VERSION = 1;
+    const STORE_NAME = "app";
+    const STATE_KEY = "main";
+
+    function openDatabase() {
+      return new Promise((resolve, reject) => {
+        if (!("indexedDB" in window)) {
+          reject(new Error("IndexedDB is not supported in this browser."));
+          return;
+        }
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = () => {
+          const db = request.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: "key" });
+          }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function readSavedState() {
+      const db = await openDatabase();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const request = tx.objectStore(STORE_NAME).get(STATE_KEY);
+        request.onsuccess = () => resolve(request.result?.value || null);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function writeSavedState() {
+      const db = await openDatabase();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put({ key: STATE_KEY, value: appState });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error);
+      });
+    }
+
+    async function deleteSavedState() {
+      const db = await openDatabase();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).delete(STATE_KEY);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    // Keep the data model separate from UI rendering.
+    let appState = {
+      profile: structuredClone(DEFAULT_PROFILE),
+      completed: [],
+      favourites: [],
+      currentActivityIndex: 0,
+      activeView: "home"
+    };
+
+    let currentImageBlob = null;
+    let currentImageUrl = null;
+    let currentFilter = "recent";
+    let activeEntryId = null;
+
+    /* ---------------------------------------------------------
+       4. Small utility functions
+    --------------------------------------------------------- */
+    const $ = (selector) => document.querySelector(selector);
+    const $$ = (selector) => [...document.querySelectorAll(selector)];
+
+    function localDateKey(date = new Date()) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function formatDate(dateString) {
+      return new Date(`${dateString}T12:00:00`).toLocaleDateString(undefined, {
+        day: "numeric", month: "short", year: "numeric"
+      });
+    }
+
+    function escapeHTML(value = "") {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+      })[char]);
+    }
+
+    function showToast(message) {
+      const toast = $("#toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      window.clearTimeout(showToast.timeout);
+      showToast.timeout = window.setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    function getActivity(id) {
+      return ACTIVITIES.find(activity => activity.id === id);
+    }
+
+    function getCompletedThisWeek() {
+      const today = new Date();
+      const monday = new Date(today);
+      const day = (today.getDay() + 6) % 7;
+      monday.setDate(today.getDate() - day);
+      monday.setHours(0, 0, 0, 0);
+      return appState.completed.filter(entry => new Date(`${entry.date}T12:00:00`) >= monday);
+    }
+
+    function getStreak() {
+      const dates = [...new Set(appState.completed.map(entry => entry.date))].sort().reverse();
+      if (!dates.length) return 0;
+      const today = new Date();
+      const todayKey = localDateKey(today);
+      const yesterday = new Date(today);
+      yesterday.setDate(yesterday.getDate() - 1);
+      const yesterdayKey = localDateKey(yesterday);
+      // A streak is active if the latest completion was today or yesterday.
+      if (dates[0] !== todayKey && dates[0] !== yesterdayKey) return 0;
+      let streak = 0;
+      let expected = new Date(`${dates[0]}T12:00:00`);
+      for (const date of dates) {
+        if (date !== localDateKey(expected)) break;
+        streak++;
+        expected.setDate(expected.getDate() - 1);
+      }
+      return streak;
+    }
+
+    function currentActivity() {
+      return ACTIVITIES[appState.currentActivityIndex] || ACTIVITIES[0];
+    }
+
+    /* ---------------------------------------------------------
+       5. Navigation
+       All main sections are views in this single HTML document.
+    --------------------------------------------------------- */
+    function navigate(viewName) {
+      const view = viewName === "activity" ? "activity" : viewName;
+      const target = $(`#${view}View`);
+      if (!target) return;
+      $$(".view").forEach(section => section.classList.remove("active"));
+      target.classList.add("active");
+      $$(".nav-button").forEach(button => {
+        button.classList.toggle("active", button.dataset.view === viewName);
+      });
+      appState.activeView = viewName;
+      if (viewName === "journal") renderJournal();
+      if (viewName === "home") renderHome();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* ---------------------------------------------------------
+       6. Home view rendering
+    --------------------------------------------------------- */
+    function renderWeek() {
+      const monday = new Date();
+      monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+      const names = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+      const completedDates = new Set(getCompletedThisWeek().map(entry => entry.date));
+      const todayKey = localDateKey();
+      $("#weekDays").innerHTML = names.map((name, index) => {
+        const date = new Date(monday);
+        date.setDate(monday.getDate() + index);
+        const key = localDateKey(date);
+        const done = completedDates.has(key);
+        const today = key === todayKey;
+        return `<div class="day ${done ? "done" : ""} ${today ? "today" : ""}">
+          ${name}<span class="day-state">${done ? "✓" : "○"}</span>
+        </div>`;
+      }).join("");
+    }
+
+    function renderHome() {
+      // Count distinct days with at least one completed activity this week.
+      const completedDays = new Set(getCompletedThisWeek().map(entry => entry.date)).size;
+      const weeklyProgress = Math.min(100, (completedDays / 7) * 100);
+      $("#weeklyCount").textContent = completedDays;
+      $("#weeklyRing").style.setProperty("--ring-progress", `${weeklyProgress}%`);
+      $("#weeklyRing").setAttribute("aria-label", `${completedDays} of 7 days with creative activity`);
+      $("#streakCount").textContent = getStreak();
+      $("#streakMessage").textContent = `You've created on ${completedDays} ${completedDays === 1 ? "day" : "days"} so far. Keep the momentum!`;
+      renderWeek();
+
+      renderRecentWork();
+    }
+
+    function renderRecentWork() {
+      const recent = [...appState.completed].sort((a, b) => b.createdAt - a.createdAt).slice(0, 3);
+      const container = $("#recentWork");
+      if (!recent.length) {
+        container.innerHTML = `<div class="empty-state"><div class="empty-icon">✳</div><strong>Your creative work will appear here.</strong><p class="subtle">Complete an activity and add a photo to start your journal.</p></div>`;
+        return;
+      }
+      container.innerHTML = recent.map(entry => journalItemHTML(entry)).join("");
+      bindJournalItemActions(container);
+    }
+
+    /* ---------------------------------------------------------
+       7. Activity view rendering
+       All 10 seeded activities are browsable in test mode.
+    --------------------------------------------------------- */
+    function renderActivity() {
+      const activity = currentActivity();
+      const index = appState.currentActivityIndex;
+      $("#activityNumber").textContent = `Activity ${String(index + 1).padStart(2, "0")} / ${ACTIVITIES.length}`;
+      $("#activityTitle").textContent = activity.title;
+      $("#activityDescription").textContent = activity.description;
+      $("#activityDuration").textContent = `◷ ${activity.duration}`;
+      $("#activityMedium").textContent = `✎ ${activity.medium}`;
+      $("#activityCategory").textContent = activity.category;
+      $("#activityGoal").textContent = activity.goal;
+      $("#activitySteps").innerHTML = activity.steps.map(step => `<li>${escapeHTML(step)}</li>`).join("");
+      $("#activityMaterials").innerHTML = activity.materials.map(material => `<span class="tag">${escapeHTML(material)}</span>`).join("");
+      $("#activityPosition").textContent = `${index + 1} of ${ACTIVITIES.length} activities`;
+      $("#previousActivity").disabled = index === 0;
+      $("#nextActivity").disabled = index === ACTIVITIES.length - 1;
+
+      const extra = [];
+      if (activity.startingPoint) extra.push(`<p><strong>Starting point:</strong> ${escapeHTML(activity.startingPoint)}</p>`);
+      if (activity.palette) extra.push(`<p><strong>Palette ideas:</strong> ${escapeHTML(activity.palette)}</p>`);
+      if (activity.note) extra.push(`<p><em>${escapeHTML(activity.note)}</em></p>`);
+      if (activity.reference) extra.push(`<p><strong>Visual reference:</strong> <a href="${activity.referenceUrl}" target="_blank" rel="noopener noreferrer">${escapeHTML(activity.reference)}</a></p>`);
+      $("#activityExtra").innerHTML = extra.join("");
+    }
+
+    function selectActivity(index) {
+      appState.currentActivityIndex = Math.max(0, Math.min(ACTIVITIES.length - 1, index));
+      writeSavedState().catch(console.error);
+      renderActivity();
+      $("#submissionPanel").classList.add("hidden");
+      clearSubmissionDraft();
+      navigate("activity");
+    }
+
+    /* ---------------------------------------------------------
+       8. Artwork selection and review
+       Image files remain local. A preview URL is created only for
+       the current session; the Blob is stored in IndexedDB.
+    --------------------------------------------------------- */
+    function clearSubmissionDraft() {
+      currentImageBlob = null;
+      if (currentImageUrl) URL.revokeObjectURL(currentImageUrl);
+      currentImageUrl = null;
+      $("#imagePreview").src = "";
+      $("#imagePreview").classList.add("hidden");
+      $("#removeImage").classList.add("hidden");
+      $("#uploadPrompt").textContent = "Upload your artwork or take a photo";
+      $("#reflection").value = "";
+      $("#reviewSubmission").disabled = true;
+      $("#cameraInput").value = "";
+      $("#fileInput").value = "";
+    }
+
+    async function processImage(file) {
+      if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        showToast("Please choose an image file.");
+        return;
+      }
+      // HEIC support varies by browser. Avoid pretending it was converted.
+      if (/heic|heif/i.test(file.type) || /\.(heic|heif)$/i.test(file.name)) {
+        showToast("HEIC may not be previewed by this browser. Please choose a JPEG or PNG.");
+        return;
+      }
+      currentImageBlob = file;
+      if (currentImageUrl) URL.revokeObjectURL(currentImageUrl);
+      currentImageUrl = URL.createObjectURL(file);
+      $("#imagePreview").src = currentImageUrl;
+      $("#imagePreview").classList.remove("hidden");
+      $("#removeImage").classList.remove("hidden");
+      $("#uploadPrompt").textContent = file.name;
+      $("#reviewSubmission").disabled = false;
+    }
+
+    function openReview() {
+      if (!currentImageBlob) return;
+      const activity = currentActivity();
+      $("#reviewActivityTitle").textContent = activity.title;
+      $("#reviewReflection").textContent = $("#reflection").value.trim() || "No reflection added.";
+      $("#reviewImage").src = currentImageUrl;
+      $("#reviewDialog").showModal();
+    }
+
+    async function confirmSubmission() {
+      const activity = currentActivity();
+      const entry = {
+        id: `entry-${Date.now()}`,
+        activityId: activity.id,
+        title: activity.title,
+        goal: activity.goal,
+        steps: activity.steps,
+        date: localDateKey(),
+        createdAt: Date.now(),
+        reflection: $("#reflection").value.trim(),
+        image: currentImageBlob,
+        favourite: false
+      };
+      // Save first. Only update the visible progress after storage succeeds.
+      appState.completed.push(entry);
+      try {
+        await writeSavedState();
+        $("#reviewDialog").close();
+        $("#submissionPanel").classList.add("hidden");
+        clearSubmissionDraft();
+        renderHome();
+        navigate("home");
+        showToast("Added to your journal.");
+      } catch (error) {
+        appState.completed.pop();
+        console.error(error);
+        showToast("Couldn't save this image. Your submission is still open. Try a smaller file.");
+      }
+    }
+
+    /* ---------------------------------------------------------
+       9. Journal rendering and read-only detail
+    --------------------------------------------------------- */
+    function journalItemHTML(entry) {
+      const imageUrl = entry.image ? URL.createObjectURL(entry.image) : "";
+      // Each generated object URL is revoked on the next render.
+      return `<article class="journal-item" data-entry-id="${escapeHTML(entry.id)}">
+        <div class="journal-thumb">${imageUrl ? `<img src="${imageUrl}" alt="">` : `<span class="thumb-placeholder">✳</span>`}</div>
+        <div>
+          <h3>${escapeHTML(entry.title)}</h3>
+          <p>${escapeHTML(entry.reflection || "A creative session documented.")}</p>
+          <span class="journal-date">▦ ${formatDate(entry.date)}</span>
+        </div>
+        <button class="bookmark-button" type="button" data-favourite="${escapeHTML(entry.id)}" aria-label="Toggle favourite">${appState.favourites.includes(entry.id) ? "★" : "☆"}</button>
+      </article>`;
+    }
+
+    function bindJournalItemActions(container) {
+      container.querySelectorAll("[data-entry-id]").forEach(item => {
+        item.addEventListener("click", event => {
+          if (event.target.closest("[data-favourite]")) return;
+          openEntry(item.dataset.entryId);
+        });
+      });
+      container.querySelectorAll("[data-favourite]").forEach(button => {
+        button.addEventListener("click", async event => {
+          event.stopPropagation();
+          const id = button.dataset.favourite;
+          appState.favourites = appState.favourites.includes(id)
+            ? appState.favourites.filter(value => value !== id)
+            : [...appState.favourites, id];
+          await writeSavedState();
+          renderJournal();
+          renderRecentWork();
+        });
+      });
+    }
+
+    function renderJournal() {
+      const list = $("#journalList");
+      let entries = [...appState.completed].sort((a, b) => b.createdAt - a.createdAt);
+      if (currentFilter === "recent") entries = entries.slice(0, 10);
+      if (currentFilter === "favourites") entries = entries.filter(entry => appState.favourites.includes(entry.id));
+      if (!entries.length) {
+        list.innerHTML = `<div class="empty-state"><div class="empty-icon">▧</div><strong>${currentFilter === "favourites" ? "No favourites yet." : "Your journal is waiting for its first entry."}</strong><p class="subtle">Complete an activity and add a photo to keep a record of your creative process.</p></div>`;
+        return;
+      }
+      list.innerHTML = entries.map(entry => journalItemHTML(entry)).join("");
+      bindJournalItemActions(list);
+    }
+
+    async function openEntry(entryId) {
+      const entry = appState.completed.find(item => item.id === entryId);
+      if (!entry) return;
+      activeEntryId = entryId;
+      $("#detailTitle").textContent = entry.title;
+      $("#detailDate").textContent = `Completed ${formatDate(entry.date)}`;
+      $("#detailReflection").textContent = entry.reflection || "No reflection was added.";
+      $("#detailGoal").textContent = entry.goal;
+      $("#detailSteps").innerHTML = (entry.steps || []).map(step => `<li>${escapeHTML(step)}</li>`).join("");
+      if (entry.image) {
+        if (currentImageUrl) URL.revokeObjectURL(currentImageUrl);
+        currentImageUrl = URL.createObjectURL(entry.image);
+        $("#detailImage").src = currentImageUrl;
+        $("#detailImage").classList.remove("hidden");
+      } else {
+        $("#detailImage").classList.add("hidden");
+      }
+      $$(".view").forEach(section => section.classList.remove("active"));
+      $("#detailView").classList.add("active");
+      $$(".nav-button").forEach(button => button.classList.toggle("active", button.dataset.view === "journal"));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* ---------------------------------------------------------
+       10. Profile rendering and local data deletion
+    --------------------------------------------------------- */
+    function renderProfile() {
+      $("#profileMaterials").innerHTML = appState.profile.physicalMaterials.map(item => `<span class="tag">${escapeHTML(item)}</span>`).join("");
+      $("#profileTools").innerHTML = appState.profile.digitalTools.map(item => `<span class="tag">${escapeHTML(item)}</span>`).join("");
+      $("#targetSlider").value = appState.profile.weeklyTarget;
+      $("#targetValue").textContent = appState.profile.weeklyTarget;
+    }
+
+    /* ---------------------------------------------------------
+       11. Event listeners
+    --------------------------------------------------------- */
+    $$("[data-view]").forEach(button => {
+      button.addEventListener("click", () => {
+        const view = button.dataset.view;
+        if (view === "activity") {
+          renderActivity();
+          navigate("activity");
+        } else {
+          navigate(view);
+        }
+      });
+    });
+
+    $("#startToday").addEventListener("click", () => selectActivity(appState.currentActivityIndex));
+    $("#previousActivity").addEventListener("click", () => selectActivity(appState.currentActivityIndex - 1));
+    $("#nextActivity").addEventListener("click", () => selectActivity(appState.currentActivityIndex + 1));
+
+    $("#startSubmission").addEventListener("click", () => {
+      $("#submissionPanel").classList.remove("hidden");
+      $("#submissionPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    $("#cameraInput").addEventListener("change", event => processImage(event.target.files[0]));
+    $("#fileInput").addEventListener("change", event => processImage(event.target.files[0]));
+    $("#removeImage").addEventListener("click", () => {
+      currentImageBlob = null;
+      if (currentImageUrl) URL.revokeObjectURL(currentImageUrl);
+      currentImageUrl = null;
+      $("#imagePreview").src = "";
+      $("#imagePreview").classList.add("hidden");
+      $("#removeImage").classList.add("hidden");
+      $("#uploadPrompt").textContent = "Upload your artwork or take a photo";
+      $("#reviewSubmission").disabled = true;
+    });
+    $("#reviewSubmission").addEventListener("click", openReview);
+    $("#editSubmission").addEventListener("click", () => $("#reviewDialog").close());
+    $("#confirmSubmission").addEventListener("click", confirmSubmission);
+
+    $$(".filter-button").forEach(button => {
+      button.addEventListener("click", () => {
+        currentFilter = button.dataset.filter;
+        $$(".filter-button").forEach(item => item.classList.toggle("active", item === button));
+        renderJournal();
+      });
+    });
+
+    $("#targetSlider").addEventListener("input", event => {
+      appState.profile.weeklyTarget = Number(event.target.value);
+      $("#targetValue").textContent = event.target.value;
+      renderHome();
+      writeSavedState().catch(console.error);
+    });
+
+    $("#deleteAllData").addEventListener("click", () => $("#deleteDialog").showModal());
+    $("#cancelDelete").addEventListener("click", () => $("#deleteDialog").close());
+    $("#confirmDelete").addEventListener("click", async () => {
+      try {
+        await deleteSavedState();
+        appState = {
+          profile: structuredClone(DEFAULT_PROFILE),
+          completed: [], favourites: [], currentActivityIndex: 0, activeView: "home"
+        };
+        $("#deleteDialog").close();
+        renderProfile();
+        renderHome();
+        renderJournal();
+        navigate("home");
+        showToast("Local app data deleted.");
+      } catch (error) {
+        console.error(error);
+        showToast("Couldn't delete local data. Please try again.");
+      }
+    });
+
+    /* ---------------------------------------------------------
+       12. App initialisation
+       Load saved data or create the prefilled testing profile.
+    --------------------------------------------------------- */
+    async function initialise() {
+      $("#todayLabel").textContent = new Date().toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+      try {
+        const saved = await readSavedState();
+        if (saved) {
+          appState = { ...appState, ...saved };
+          // Ensure profile properties exist if a previous saved state is partial.
+          appState.profile = { ...structuredClone(DEFAULT_PROFILE), ...(saved.profile || {}) };
+        } else {
+          await writeSavedState();
+        }
+      } catch (error) {
+        console.error(error);
+        showToast("Local storage is unavailable. Changes may not persist.");
+      }
+      renderHome();
+      renderActivity();
+      renderJournal();
+      renderProfile();
+    }
+
+    initialise();
+  </script>
+</body>
+</html>
