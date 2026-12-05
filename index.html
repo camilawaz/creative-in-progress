@@ -224,9 +224,6 @@
     .aside-content { padding: 20px; }
     .aside-content h3 { margin: 0 0 14px; }
     .material-list { display: flex; flex-wrap: wrap; gap: 7px; }
-    .activity-switcher { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 18px 0 0; }
-    .switcher-controls { display: flex; gap: 7px; }
-    .small-round { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--white); font-size: 18px; }
     .submission-card { padding: 24px; margin-top: 24px; }
     .submission-card h2 { margin: 0 0 7px; font-size: 25px; }
     .upload-zone {
@@ -284,25 +281,21 @@
     .target-value { font-size: 26px; font-weight: 950; min-width: 28px; text-align: center; }
     .notice { padding: 14px 16px; border-radius: 14px; background: #eeeeee; font-size: 13px; line-height: 1.45; margin-top: 16px; }
 
-    /* AI suggestions panel */
-    .ai-card { padding: 22px; margin-top: 26px; }
-    .ai-card h2 { margin: 6px 0; font-size: 21px; letter-spacing: -.045em; }
-    .ai-card .button { width: 100%; margin-top: 12px; }
-    .ai-status { display: flex; align-items: center; gap: 9px; margin-top: 16px; font-size: 13px; color: var(--muted); font-weight: 700; }
-    .ai-spinner {
+    /* Testing only: floating regenerate button. Remove before production. */
+    .regenerate-button {
+      position: fixed; right: 20px; bottom: 108px; z-index: 30;
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 14px 20px; border: 0; border-radius: 999px; cursor: pointer;
+      background: var(--ink); color: white; font-size: 14px; font-weight: 800;
+      box-shadow: 0 16px 40px rgba(0,0,0,.3);
+    }
+    .regenerate-button:disabled { opacity: .6; cursor: progress; }
+    .regenerate-spinner {
       width: 15px; height: 15px; border-radius: 50%;
-      border: 2px solid rgba(0,0,0,.15); border-top-color: var(--ink);
-      animation: ai-spin .7s linear infinite;
+      border: 2px solid rgba(255,255,255,.4); border-top-color: white;
+      animation: regenerate-spin .7s linear infinite;
     }
-    @keyframes ai-spin { to { transform: rotate(360deg); } }
-    .ai-result {
-      margin: 16px 0 0; padding: 15px 16px; border-radius: 14px;
-      background: var(--paper-deep); font-size: 14px; line-height: 1.55; white-space: pre-wrap;
-    }
-    .ai-error {
-      margin: 16px 0 0; padding: 14px 16px; border-radius: 14px;
-      background: #fdecec; color: #a12222; font-size: 13px; line-height: 1.5; font-weight: 650;
-    }
+    @keyframes regenerate-spin { to { transform: rotate(360deg); } }
 
     /* ---------------------------------------------------------
        7. Bottom navigation and dialogs
@@ -447,36 +440,18 @@
         <button class="back-link" type="button" data-view="home">← Back home</button>
         <div class="activity-layout">
           <div>
-            <div class="eyebrow" id="activityNumber">Activity 01 / 10</div>
-            <h1 class="serif activity-title" id="activityTitle">Don't lift your pen</h1>
+            <div class="eyebrow" id="activityNumber">✦ AI activity</div>
+            <h1 class="serif activity-title" id="activityTitle">Ready when you are</h1>
             <p class="activity-description" id="activityDescription"></p>
             <div class="activity-meta">
-              <span class="tag" id="activityDuration">◷ 15–20 min</span>
-              <span class="tag" id="activityMedium">✎ Black pen</span>
-              <span class="tag" id="activityCategory">Mindfulness drawing</span>
+              <span class="tag" id="activityDuration">◷ —</span>
+              <span class="tag" id="activityMedium">✎ —</span>
+              <span class="tag" id="activityCategory">AI activity</span>
             </div>
             <div class="goal-panel"><strong>Your creative goal</strong><span id="activityGoal"></span></div>
             <h2>Try this</h2>
             <ol class="steps" id="activitySteps"></ol>
             <div id="activityExtra"></div>
-            <section class="card ai-card" aria-labelledby="aiTitle">
-              <div class="eyebrow">Creative assistant</div>
-              <h2 id="aiTitle">Need a starting point?</h2>
-              <p class="subtle">Ask for extra ideas and tips for this activity.</p>
-              <button class="button lime" id="aiSuggestButton" type="button">Get AI suggestions <span aria-hidden="true">→</span></button>
-              <div class="ai-status hidden" id="aiStatus" role="status" aria-live="polite">
-                <span class="ai-spinner" aria-hidden="true"></span> Thinking…
-              </div>
-              <p class="ai-result hidden" id="aiResult" aria-live="polite"></p>
-              <p class="ai-error hidden" id="aiError" role="alert"></p>
-            </section>
-            <div class="activity-switcher">
-              <span class="subtle" id="activityPosition">1 of 10 activities</span>
-              <div class="switcher-controls">
-                <button class="small-round" id="previousActivity" aria-label="Previous activity">←</button>
-                <button class="small-round" id="nextActivity" aria-label="Next activity">→</button>
-              </div>
-            </div>
           </div>
           <aside class="card activity-aside">
             <div class="aside-art" aria-hidden="true"><span class="shape-a"></span><span class="shape-b"></span><span class="shape-c"></span></div>
@@ -584,6 +559,12 @@
     </main>
   </div>
 
+  <!-- Testing only: regenerate the AI activity. Remove before production. -->
+  <button class="regenerate-button hidden" id="regenerateActivity" type="button">
+    <span class="regenerate-spinner hidden" id="regenerateSpinner" aria-hidden="true"></span>
+    <span id="regenerateLabel">Regenerate activity ✦</span>
+  </button>
+
   <!-- Persistent bottom navigation -->
   <nav class="bottom-nav" aria-label="Main navigation">
     <button class="nav-button active" data-view="home"><span class="nav-icon">⌂</span>Home</button>
@@ -623,195 +604,7 @@
     "use strict";
 
     /* ---------------------------------------------------------
-       1. Seed data
-       These are the 10 activities supplied in Generation test 05.
-       The wording, goals, steps and starting points are retained.
-    --------------------------------------------------------- */
-    const ACTIVITIES = [
-      {
-        id: "a01", title: "Don't lift your pen", duration: "15–20 min", minutes: 20,
-        medium: "Black pen", category: "Mindfulness drawing",
-        goal: "Practise observation and hand-eye coordination through continuous-line drawing.",
-        description: "Slow down and observe an everyday object through a continuous-line drawing exercise.",
-        materials: ["Black pen", "Paper"],
-        steps: [
-          "Choose an everyday object: a mug, pair of glasses, keys or a small bottle.",
-          "Look at the object rather than your paper.",
-          "Draw its outline without lifting your pen.",
-          "Repeat three times, changing your approach each time.",
-          "Add details or patterns to your favourite version."
-        ],
-        startingPoint: "A coffee mug is a good subject because its handle, curves and proportions offer interesting challenges.",
-        note: "Don't worry about accuracy. The interesting part is seeing how your drawing changes when you keep moving.",
-        reference: "One line drawing of a cup of black coffee",
-        referenceUrl: "https://images.openai.com/static-rsc-4/PLo-pmn84yqFBgcoMQDz745aI2dTk0xRVGbUr0rmlsNaHWPAuuhmb1d1ATcsQbQiGm2A3hTcyo82eMxb5zWQL8nLI9ATLB3-Fkd2sG1AXupW6j3OcBMhDYfeSYAEli4pKI5CmF8mQpn92FdEVkPkqhHy_I0wiIiRu0wTzUqamv2-r5ffFw3s_CPivaDQVtYW?purpose=inline&utm_source=chatgpt.com"
-      },
-      {
-        id: "a02", title: "Fruit, but make it colourful", duration: "20–25 min", minutes: 25,
-        medium: "Watercolour", category: "Colour exploration",
-        goal: "Experiment with colour mixing, loose shapes and watercolour texture.",
-        description: "Paint a small fruit study using loose washes, colour mixing and watercolour texture.",
-        materials: ["Watercolour set", "Brushes", "Paper"],
-        steps: [
-          "Choose two or three fruits. Think lemons, oranges, pears or cherries.",
-          "Sketch their basic silhouettes lightly.",
-          "Paint each fruit using loose washes rather than trying to reproduce every detail.",
-          "Experiment with layering colours while the paint is wet and after it dries.",
-          "Add a few details using a more concentrated pigment."
-        ],
-        palette: "Try yellow, coral and warm pink, or olive green, burgundy and ochre. You can also use the colours you observe in your actual fruit.",
-        note: "Let the watercolour do some of the work. Uneven edges and colour variations are part of the result.",
-        reference: "Fruits in Red Original, Carolyn Gavin",
-        referenceUrl: "https://images.openai.com/static-rsc-4/96I4YLh7XKEv2_e6OkRVFejhEa65jfal94kJUcHLUwiScN49On6XgUQHV-VwG9ZuFnkWMBA_WFAr6AayNlfUnwgRMMUu3h9O6oSMuSnnQVynd-fYjBAb6cFzZlBwgvt19TOUukyRzEoMo0y6adMpfNZlPOnEvbJIMeArJq2_nJA?purpose=inline&utm_source=chatgpt.com"
-      },
-      {
-        id: "a03", title: "One letter, many personalities", duration: "20 min", minutes: 20,
-        medium: "Posca pens or brush pens", category: "Typography",
-        goal: "Explore how changing the structure of a letter changes its personality.",
-        description: "Treat a letter as an illustration and explore how its structure can change its personality.",
-        materials: ["Posca / acrylic markers", "Brush pens", "Paper"],
-        steps: [
-          "Pick one letter. A, G, R, S and M are good starting points.",
-          "Draw it five different ways.",
-          "Experiment with proportions, thickness, curves, angles and decorative details.",
-          "Choose one version and enlarge it.",
-          "Add a contrasting background or a few simple graphic elements."
-        ],
-        startingPoint: "Try making one version very geometric, another rounded and another exaggerated or playful.",
-        note: "Think of the letter as an illustration, not just something you write.",
-        reference: "Overlapping letters",
-        referenceUrl: "https://images.openai.com/static-rsc-4/zJ3rbJs7LqA5QqgkP-nclIHwA2H1CEW8RzkO-QwZxESooP4iDQEJhqseol619HbuZaupQD-o44TsU-YZCGCFM0zFZQr6kdUTeBLJjaQuDqDAMHzVK0Ju78scW0Uwn3hPKtlF7fl5C3twca4J3gnmZ9reX_F5b_i4qAHZDq_oJDc?purpose=inline&utm_source=chatgpt.com"
-      },
-      {
-        id: "a04", title: "Design a shop that sells something unusual", duration: "25–30 min", minutes: 30,
-        medium: "Paper craft", category: "Creative project",
-        goal: "Explore composition and storytelling through cut-paper illustration.",
-        description: "Build a tiny illustrated world around an imaginary shop and the unusual things it sells.",
-        materials: ["Coloured paper", "Scissors", "Glue stick", "Paper"],
-        steps: [
-          "Invent a shop with an unusual purpose: a shop selling dreams, tiny clouds, lost objects or imaginary pets.",
-          "Cut a large rectangle for the shopfront.",
-          "Add a door, window, sign and awning using simple paper shapes.",
-          "Include three small details that tell us what the shop sells.",
-          "Arrange everything on a contrasting background and glue it down."
-        ],
-        startingPoint: "Try a muted background with a few brighter details, or go for a bold combination of contrasting colours.",
-        note: "You don't need to make a realistic building. Think of it as a tiny illustrated world.",
-        reference: "10 Ways to Use Acrylograph Pens, Archer and Olive",
-        referenceUrl: "https://images.openai.com/static-rsc-4/5KBfNoGPwPHcFR_ZAlW4u5bXUor1PGXvipAnVXEh9GY6N6TtlOKsz1MOXCeZD038gLSxpIIAFA09euAWtppNTEC4kDcOxGGb9OHe3aT4P_AHvJZ2fOPGIc2zcOE8j6ZlgUF2ruJUzQWGn_3yTPN1hzQTvbd6GD9B8CQlrgZicUI?purpose=inline&utm_source=chatgpt.com"
-      },
-      {
-        id: "a05", title: "Invent a flower", duration: "20 min", minutes: 20,
-        medium: "Posca pens", category: "Illustration",
-        goal: "Explore shape and visual variation through playful illustration.",
-        description: "Invent a flower that doesn't need to exist in nature, using unexpected silhouettes and patterns.",
-        materials: ["Posca / acrylic markers", "Paper"],
-        steps: [
-          "Draw six different flower silhouettes using circles, triangles, wavy lines and irregular shapes.",
-          "Choose your favourite.",
-          "Develop it into a larger illustration, experimenting with unusual petals, stems or centres.",
-          "Add simple patterns inside the petals.",
-          "Finish with a few small details around the flower."
-        ],
-        palette: "Try lilac, orange and pale blue, or terracotta, pink and dark green. Alternatively, work with just two colours.",
-        note: "The flower doesn't need to exist in nature. Make something completely imaginary.",
-        reference: "10 Ways to Use Acrylograph Pens, Archer and Olive",
-        referenceUrl: "https://images.openai.com/static-rsc-4/5KBfNoGPwPHcFR_ZAlW4u5bXUor1PGXvipAnVXEh9GY6N6TtlOKsz1MOXCeZD038gLSxpIIAFA09euAWtppNTEC4kDcOxGGb9OHe3aT4P_AHvJZ2fOPGIc2zcOE8j6ZlgUF2ruJUzQWGn_3yTPN1hzQTvbd6GD9B8CQlrgZicUI?purpose=inline&utm_source=chatgpt.com"
-      },
-      {
-        id: "a06", title: "An ordinary object, an extraordinary poster", duration: "25 min", minutes: 25,
-        medium: "Procreate", category: "Digital illustration",
-        goal: "Turn a familiar object into the main subject of a graphic composition.",
-        description: "Create a graphic poster in Procreate with one familiar object as its main subject.",
-        materials: ["iPad", "Apple Pencil", "Procreate"],
-        steps: [
-          "Choose one object: a perfume bottle, chair, coffee cup, lamp or pair of sunglasses.",
-          "Create a simple canvas in Procreate.",
-          "Draw the object using basic shapes and solid colour areas.",
-          "Add a short title or phrase that gives the poster a personality.",
-          "Experiment with scale and placement. Let the object take up most of the canvas."
-        ],
-        startingPoint: "Try an oversized object with a small amount of typography. You could use a warm neutral palette or a more unexpected combination of colours.",
-        note: "Focus on composition rather than detailed realism. Use Procreate's standard brushes and basic shapes; no special brushes required.",
-        reference: "Drawing the aroma of a perfume, S Moda / EL PAÍS",
-        referenceUrl: "https://images.openai.com/static-rsc-4/CKHwa5rbiC_tr0SeGpxvfUlRFmTE_C4DiyWpzr64_byonRNBqAWujg8xtocTZBzzWM-ZWAgk3tn0oSfUPK4_QS7AOVsNpeo-ARcUKUYAY7_DFBwrx13Zx6U0xUIQb0TUuNka4B_B6H9j2xQ6MOD-V8AItMgtIJPwuguVDbs3P68?purpose=inline&utm_source=chatgpt.com"
-      },
-      {
-        id: "a07", title: "Make the letters dance", duration: "15–20 min", minutes: 20,
-        medium: "Brush pen", category: "Lettering exercise",
-        goal: "Explore rhythm and movement in lettering.",
-        description: "Give a short word a sense of movement by changing the scale, shape and baseline of its letters.",
-        materials: ["Brush pens", "Paper"],
-        steps: [
-          "Choose a short word: Hello, Magic, Happy, Move or Again.",
-          "Write it in your usual handwriting.",
-          "Rewrite it with exaggerated letter heights and sizes.",
-          "Experiment with letters that stretch, overlap or connect.",
-          "Try one final version with a more expressive baseline."
-        ],
-        startingPoint: "Imagine the letters are moving. Some might bounce, lean, stretch or appear to float.",
-        note: "The goal is to experiment with letter structure, not produce perfect calligraphy.",
-        reference: "Hand-Lettering Creations by Jelvin Base, Inspiration Grid",
-        referenceUrl: "https://images.openai.com/static-rsc-4/zl8OsC-IXI1FhrxYuA3Fuk40hj3S1_AVs4U9YsxikSjItR1ItU4V_Zw51gvDHbjltmHttqAQYdJv9n8hkF84eP48qUVeN14ddRb1BXvMWFacNOaOT_PS_QhvyebXcePvm-SVTNgKZq6-ycCAK7SY1HhxEVVOW2wLvZoz-ZfqQ6E?purpose=inline&utm_source=chatgpt.com"
-      },
-      {
-        id: "a08", title: "A pattern made from one shape", duration: "15–20 min", minutes: 20,
-        medium: "Black pen or Posca", category: "Mindfulness drawing",
-        goal: "Explore repetition, rhythm and variation using a single basic shape.",
-        description: "Fill a page with one repeating shape and notice how small changes affect the overall pattern.",
-        materials: ["Black pen or Posca", "Paper"],
-        steps: [
-          "Choose a simple shape: circle, square, arch, triangle or wavy line.",
-          "Fill a page by repeating that shape.",
-          "Change its size, direction and spacing as you go.",
-          "Introduce small variations, such as filling some shapes with dots or lines.",
-          "Notice how the overall pattern changes."
-        ],
-        startingPoint: "Try keeping the shapes close together in one area and spreading them out in another.",
-        note: "This is an open-ended drawing exercise. There is no final composition you need to reach.",
-        reference: "Mengenal Seni Zentangle: Seni Menggambar Pola Abstrak yang Menenangkan",
-        referenceUrl: "https://images.openai.com/static-rsc-4/kMNV-RkmMdKYyPjDGLpFgveMZ3rOCVJMTd9g08aF_R4P1HoDGKav-z_iaQrh3yhpMDLa--mS6pBYIqBxHAFSrXFsc3mGQIm9kbday7KWbkkbbRB0C19Vpp7J01jWu-_SN9KnasqBmSL4-WiEvmmoWAaCDVJNE4t9BR5EqffGqd0?purpose=inline&utm_source=chatgpt.com"
-      },
-      {
-        id: "a09", title: "A little fish print", duration: "25–30 min", minutes: 30,
-        medium: "Lino-cutting materials", category: "Printmaking",
-        goal: "Explore bold silhouettes and positive/negative space through a small print.",
-        description: "Create a simple fish silhouette and translate it into a small lino print.",
-        materials: ["Lino-cutting materials", "Printing ink", "Paper"],
-        steps: [
-          "Sketch a simple fish silhouette with a distinctive tail and fins.",
-          "Add only a few details, such as an eye or scales.",
-          "Transfer the design onto your lino block.",
-          "Carve away the areas that should remain unprinted.",
-          "Ink the block and make a test print."
-        ],
-        startingPoint: "Think of a sardine illustration or a very simplified imaginary fish. Keep the details large enough to carve clearly.",
-        note: "Include a short lino-cutting tutorial covering safe tool handling and carving direction. Allow additional time if you need to revisit the technique.",
-        reference: "Blue Sardines Linocut Print, Etsy",
-        referenceUrl: "https://images.openai.com/static-rsc-4/0vAfC46I_LGBQg1gP5YM8aONP6UMnWvenUsaMsS_1waXvxa5W1A1L5qw_6Qh3uDe6xW4YThnwv1JNe6sPkarxG9d69ga2ajGBGW9IH6uOEm5OtK5NmzBzoT5lvFAFfaR-F0WsKBxKHUrIHn7uKd5KD0kqEVoSNnOFz2HdqOOoC0?purpose=inline&utm_source=chatgpt.com"
-      },
-      {
-        id: "a10", title: "A card built from shapes", duration: "25–30 min", minutes: 30,
-        medium: "Cricut", category: "Paper craft",
-        goal: "Explore composition and layering through a small paper-cut design.",
-        description: "Create a small card using overlapping cut-paper shapes and a short handwritten message.",
-        materials: ["Cricut", "Coloured paper", "Glue stick", "Card"],
-        steps: [
-          "Choose a simple theme: celebration, friendship, new beginnings or just because.",
-          "Select three basic shapes: circles, arches, wavy forms or stars.",
-          "Create a composition using overlapping shapes.",
-          "Use your Cricut to cut the shapes from coloured paper.",
-          "Layer them onto a folded card and add a short handwritten message."
-        ],
-        startingPoint: "Try a large central shape with smaller elements around it. Choose a palette that suits the occasion, or experiment with an unexpected combination.",
-        note: "The composition should work even without the message. Let the shapes do most of the visual work.",
-        reference: "Minimalist Abstract Greeting Cards, Redbubble",
-        referenceUrl: "https://images.openai.com/static-rsc-4/IMvh2LyCw1E3d4hL-VIX5_1PVsRn9X93jMk8ApRKD8FkVoIzytL63alVKd-npbnBEhnlqWdFNS8LOHNlUD7zHgKs-jBrkHj92vtGIeAGNzYXoF9riiT-xolJGXRBhS8LMeBc6PAgSEUq2oPuEHJCc1xnph4xSCeH_Lp2M7WNSd8?purpose=inline&utm_source=chatgpt.com"
-      }
-    ];
-
-    /* ---------------------------------------------------------
-       2. Test profile
+       1. Test profile
        Values are taken directly from the supplied onboarding data.
     --------------------------------------------------------- */
     const DEFAULT_PROFILE = {
@@ -826,7 +619,7 @@
     };
 
     /* ---------------------------------------------------------
-       3. IndexedDB storage layer
+       2. IndexedDB storage layer
        A single object store keeps the prototype straightforward.
        The record contains profile, completed entries and settings.
        Artwork is stored as a Blob in the same database, not uploaded.
@@ -890,7 +683,6 @@
       profile: structuredClone(DEFAULT_PROFILE),
       completed: [],
       favourites: [],
-      currentActivityIndex: 0,
       activeView: "home"
     };
 
@@ -900,7 +692,7 @@
     let activeEntryId = null;
 
     /* ---------------------------------------------------------
-       4. Small utility functions
+       3. Small utility functions
     --------------------------------------------------------- */
     const $ = (selector) => document.querySelector(selector);
     const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -930,10 +722,6 @@
       toast.classList.add("show");
       window.clearTimeout(showToast.timeout);
       showToast.timeout = window.setTimeout(() => toast.classList.remove("show"), 2600);
-    }
-
-    function getActivity(id) {
-      return ACTIVITIES.find(activity => activity.id === id);
     }
 
     function getCompletedThisWeek() {
@@ -966,11 +754,11 @@
     }
 
     function currentActivity() {
-      return ACTIVITIES[appState.currentActivityIndex] || ACTIVITIES[0];
+      return appState.generatedActivity || null;
     }
 
     /* ---------------------------------------------------------
-       5. Navigation
+       4. Navigation
        All main sections are views in this single HTML document.
     --------------------------------------------------------- */
     function navigate(viewName) {
@@ -983,13 +771,14 @@
         button.classList.toggle("active", button.dataset.view === viewName);
       });
       appState.activeView = viewName;
+      $("#regenerateActivity").classList.toggle("hidden", viewName !== "activity");
       if (viewName === "journal") renderJournal();
       if (viewName === "home") renderHome();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     /* ---------------------------------------------------------
-       6. Home view rendering
+       5. Home view rendering
     --------------------------------------------------------- */
     function renderWeek() {
       const monday = new Date();
@@ -1035,13 +824,26 @@
     }
 
     /* ---------------------------------------------------------
-       7. Activity view rendering
-       All 10 seeded activities are browsable in test mode.
+       6. Activity view rendering
+       Shows the generated activity, or an empty state before one exists.
     --------------------------------------------------------- */
     function renderActivity() {
       const activity = currentActivity();
-      const index = appState.currentActivityIndex;
-      $("#activityNumber").textContent = `Activity ${String(index + 1).padStart(2, "0")} / ${ACTIVITIES.length}`;
+      $("#activityNumber").textContent = "✦ AI activity";
+
+      if (!activity) {
+        $("#activityTitle").textContent = "Ready when you are";
+        $("#activityDescription").textContent = "Generate a personalised creative activity that fits your materials, goals and available time.";
+        $("#activityDuration").textContent = "◷ —";
+        $("#activityMedium").textContent = "✎ —";
+        $("#activityCategory").textContent = "AI activity";
+        $("#activityGoal").textContent = "Generate a personalised activity to get started.";
+        $("#activitySteps").innerHTML = "";
+        $("#activityMaterials").innerHTML = "";
+        $("#activityExtra").innerHTML = "";
+        return;
+      }
+
       $("#activityTitle").textContent = activity.title;
       $("#activityDescription").textContent = activity.description;
       $("#activityDuration").textContent = `◷ ${activity.duration}`;
@@ -1050,9 +852,6 @@
       $("#activityGoal").textContent = activity.goal;
       $("#activitySteps").innerHTML = activity.steps.map(step => `<li>${escapeHTML(step)}</li>`).join("");
       $("#activityMaterials").innerHTML = activity.materials.map(material => `<span class="tag">${escapeHTML(material)}</span>`).join("");
-      $("#activityPosition").textContent = `${index + 1} of ${ACTIVITIES.length} activities`;
-      $("#previousActivity").disabled = index === 0;
-      $("#nextActivity").disabled = index === ACTIVITIES.length - 1;
 
       const extra = [];
       if (activity.startingPoint) extra.push(`<p><strong>Starting point:</strong> ${escapeHTML(activity.startingPoint)}</p>`);
@@ -1060,20 +859,10 @@
       if (activity.note) extra.push(`<p><em>${escapeHTML(activity.note)}</em></p>`);
       if (activity.reference) extra.push(`<p><strong>Visual reference:</strong> <a href="${activity.referenceUrl}" target="_blank" rel="noopener noreferrer">${escapeHTML(activity.reference)}</a></p>`);
       $("#activityExtra").innerHTML = extra.join("");
-      resetAIPanel();
-    }
-
-    function selectActivity(index) {
-      appState.currentActivityIndex = Math.max(0, Math.min(ACTIVITIES.length - 1, index));
-      writeSavedState().catch(console.error);
-      renderActivity();
-      $("#submissionPanel").classList.add("hidden");
-      clearSubmissionDraft();
-      navigate("activity");
     }
 
     /* ---------------------------------------------------------
-       8. Artwork selection and review
+       7. Artwork selection and review
        Image files remain local. A preview URL is created only for
        the current session; the Blob is stored in IndexedDB.
     --------------------------------------------------------- */
@@ -1115,6 +904,10 @@
     function openReview() {
       if (!currentImageBlob) return;
       const activity = currentActivity();
+      if (!activity) {
+        showToast("Generate an activity before adding a creation.");
+        return;
+      }
       $("#reviewActivityTitle").textContent = activity.title;
       $("#reviewReflection").textContent = $("#reflection").value.trim() || "No reflection added.";
       $("#reviewImage").src = currentImageUrl;
@@ -1153,7 +946,7 @@
     }
 
     /* ---------------------------------------------------------
-       9. Journal rendering and read-only detail
+       8. Journal rendering and read-only detail
     --------------------------------------------------------- */
     function journalItemHTML(entry) {
       const imageUrl = entry.image ? URL.createObjectURL(entry.image) : "";
@@ -1227,7 +1020,7 @@
     }
 
     /* ---------------------------------------------------------
-       10. Profile rendering and local data deletion
+       9. Profile rendering and local data deletion
     --------------------------------------------------------- */
     function renderProfile() {
       $("#profileMaterials").innerHTML = appState.profile.physicalMaterials.map(item => `<span class="tag">${escapeHTML(item)}</span>`).join("");
@@ -1237,76 +1030,77 @@
     }
 
     /* ---------------------------------------------------------
-       11. AI activity suggestions
-       The OpenAI key lives only on the server. The browser calls the
-       Netlify Function, which adds the key and talks to OpenAI.
+       10. AI activity generation
+       The browser sends the saved onboarding profile to the Netlify
+       Function, which adds the API key and asks Gemini for a new
+       activity. The key never reaches the client.
     --------------------------------------------------------- */
-    const AI_ENDPOINT = "/.netlify/functions/chat";
+    const GENERATE_ENDPOINT = "/.netlify/functions/generate-activity";
 
-    function resetAIPanel() {
-      $("#aiResult").textContent = "";
-      $("#aiError").textContent = "";
-      setAIState("idle");
+    function normaliseGeneratedActivity(raw) {
+      if (!raw || typeof raw !== "object") return null;
+      const title = String(raw.title || "").trim();
+      const steps = Array.isArray(raw.steps) ? raw.steps.map(step => String(step).trim()).filter(Boolean) : [];
+      if (!title || !steps.length) return null;
+      const minutes = Number(raw.minutes) || null;
+      const toList = value => Array.isArray(value) ? value.map(item => String(item).trim()).filter(Boolean) : [];
+      return {
+        id: `ai-${Date.now()}`,
+        title,
+        goal: String(raw.goal || "").trim(),
+        description: String(raw.description || "").trim(),
+        medium: String(raw.medium || "").trim(),
+        category: String(raw.category || raw.medium || "AI activity").trim(),
+        materials: toList(raw.materials),
+        duration: String(raw.durationLabel || (minutes ? `${minutes} min` : "")).trim(),
+        minutes,
+        steps,
+        startingPoint: String(raw.startingPoint || "").trim(),
+        palette: String(raw.palette || "").trim(),
+        note: String(raw.note || "").trim()
+      };
     }
 
-    function setAIState(state) {
-      $("#aiStatus").classList.toggle("hidden", state !== "loading");
-      $("#aiError").classList.toggle("hidden", state !== "error");
-      $("#aiResult").classList.toggle("hidden", state !== "success");
-      $("#aiSuggestButton").disabled = state === "loading";
-      $("#aiSuggestButton").setAttribute("aria-busy", state === "loading" ? "true" : "false");
+    function setGenerating(isGenerating) {
+      const button = $("#regenerateActivity");
+      button.disabled = isGenerating;
+      button.setAttribute("aria-busy", isGenerating ? "true" : "false");
+      $("#regenerateSpinner").classList.toggle("hidden", !isGenerating);
+      $("#regenerateLabel").textContent = isGenerating ? "Generating…" : "Regenerate activity ✦";
     }
 
-    function buildActivityPrompt(activity) {
-      return [
-        "You are a friendly art teacher helping someone with a short creative activity.",
-        `Activity: ${activity.title}`,
-        `Goal: ${activity.goal}`,
-        `Description: ${activity.description}`,
-        `Steps:\n${activity.steps.map((step, index) => `${index + 1}. ${step}`).join("\n")}`,
-        activity.materials?.length ? `Materials: ${activity.materials.join(", ")}` : "",
-        "Give three short, practical suggestions to make this activity more interesting, plus one idea for what to try next. Keep it under 120 words and use plain sentences."
-      ].filter(Boolean).join("\n\n");
-    }
-
-    async function requestAISuggestions() {
-      const activity = currentActivity();
-      $("#aiResult").textContent = "";
-      $("#aiError").textContent = "";
-      setAIState("loading");
-
+    async function generateActivity() {
+      setGenerating(true);
       try {
-        const response = await fetch(AI_ENDPOINT, {
+        const response = await fetch(GENERATE_ENDPOINT, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            messages: [
-              { role: "system", content: "You are a concise, encouraging creative coach for an art journaling app." },
-              { role: "user", content: buildActivityPrompt(activity) }
-            ]
-          })
+          body: JSON.stringify({ profile: appState.profile })
         });
 
         let data = {};
         try { data = await response.json(); } catch { /* non-JSON response */ }
 
         if (!response.ok) {
-          throw new Error(data?.error || `The assistant is unavailable right now (status ${response.status}).`);
+          throw new Error(data?.error || `The generator is unavailable right now (status ${response.status}).`);
         }
 
-        const reply = (data?.reply || "").trim();
-        if (!reply) throw new Error("The assistant returned an empty response.");
+        const activity = normaliseGeneratedActivity(data?.activity);
+        if (!activity) throw new Error("The generator returned an activity we could not read.");
 
-        $("#aiResult").textContent = reply;
-        setAIState("success");
+        appState.generatedActivity = activity;
+        await writeSavedState();
+        renderActivity();
+        showToast("New activity generated.");
       } catch (error) {
-        $("#aiError").textContent = `${error?.message || "Something went wrong."} Check your connection and try again.`;
-        setAIState("error");
+        showToast(error?.message || "Could not generate an activity. Check your connection and try again.");
+      } finally {
+        setGenerating(false);
       }
     }
 
     /* ---------------------------------------------------------
-       12. Event listeners
+       11. Event listeners
     --------------------------------------------------------- */
     $$("[data-view]").forEach(button => {
       button.addEventListener("click", () => {
@@ -1320,9 +1114,10 @@
       });
     });
 
-    $("#startToday").addEventListener("click", () => selectActivity(appState.currentActivityIndex));
-    $("#previousActivity").addEventListener("click", () => selectActivity(appState.currentActivityIndex - 1));
-    $("#nextActivity").addEventListener("click", () => selectActivity(appState.currentActivityIndex + 1));
+    $("#startToday").addEventListener("click", () => {
+      renderActivity();
+      navigate("activity");
+    });
 
     $("#startSubmission").addEventListener("click", () => {
       $("#submissionPanel").classList.remove("hidden");
@@ -1343,7 +1138,7 @@
     $("#reviewSubmission").addEventListener("click", openReview);
     $("#editSubmission").addEventListener("click", () => $("#reviewDialog").close());
     $("#confirmSubmission").addEventListener("click", confirmSubmission);
-    $("#aiSuggestButton").addEventListener("click", requestAISuggestions);
+    $("#regenerateActivity").addEventListener("click", generateActivity);
 
     $$(".filter-button").forEach(button => {
       button.addEventListener("click", () => {
@@ -1367,7 +1162,7 @@
         await deleteSavedState();
         appState = {
           profile: structuredClone(DEFAULT_PROFILE),
-          completed: [], favourites: [], currentActivityIndex: 0, activeView: "home"
+          completed: [], favourites: [], activeView: "home"
         };
         $("#deleteDialog").close();
         renderProfile();
@@ -1382,7 +1177,7 @@
     });
 
     /* ---------------------------------------------------------
-       13. App initialisation
+       12. App initialisation
        Load saved data or create the prefilled testing profile.
     --------------------------------------------------------- */
     async function initialise() {
