@@ -72,54 +72,95 @@ function describeProfile(profile) {
     .join("\n");
 }
 
-// A random creative angle, so back-to-back generations do not converge on the
-// same idea when the profile barely changes.
-const CREATIVE_ANGLES = [
-  "work from memory",
-  "work from observation",
-  "use a limited palette",
-  "combine two different materials",
-  "work at a very small scale",
-  "work large and gestural",
-  "build the image from repetition or pattern",
-  "start from a single continuous line",
-  "explore negative space",
-  "cut, tear and collage",
-  "layer up and erase back",
-  "make a set of quick studies",
-  "abstract a familiar object",
-  "use just one tool"
+// Variety is built from three independent axes, so consecutive activities
+// differ in what they are about and how they are made — not just in wording.
+// Subjects stay concrete on purpose, to avoid drifting into abstract shapes.
+const SUBJECTS = [
+  "an everyday object sitting near you",
+  "a corner of a room you know well, from memory",
+  "a person you saw today",
+  "your own hands or feet",
+  "a meal or a drink",
+  "an object reflected in a mirror or window",
+  "a word or letterform you like",
+  "a place you know from memory",
+  "an arrangement of three unrelated objects",
+  "a colour you noticed today, treated as the subject",
+  "a view through a doorway or window",
+  "an object shown only in shadow",
+  "a tool you use often",
+  "a piece of fabric or clothing",
+  "a building or staircase seen from an odd angle",
+  "the contents of a bag or a shelf",
+  "an object shown from an unusual point of view",
+  "a chair or piece of furniture"
+];
+
+const APPROACHES = [
+  "draw from observation",
+  "draw from memory",
+  "work quickly and loosely",
+  "work slowly and deliberately",
+  "build the image up in layers",
+  "use a limited palette of three colours",
+  "use flat blocks of colour",
+  "work with strong contrast between light and dark",
+  "use bold, heavy marks",
+  "use fine, delicate marks",
+  "combine two of the available materials",
+  "cut the image up and reassemble it",
+  "repeat and vary the subject across the piece",
+  "work larger than you normally would",
+  "work small, like a study",
+  "block in big shapes first, then refine",
+  "start with the shadows and work towards the light"
+];
+
+const FORMATS = [
+  "a single finished piece",
+  "a set of three quick studies",
+  "two related pieces shown side by side",
+  "one piece, then a second made from what the first left behind",
+  "a piece made in one sitting",
+  "a piece built up in two short bursts"
 ];
 
 function buildPrompt(profile, recent) {
   const min = Number(profile.minDuration) || 0;
   const max = Number(profile.maxDuration) || 0;
-  const angle = CREATIVE_ANGLES[Math.floor(Math.random() * CREATIVE_ANGLES.length)];
+  const pick = list => list[Math.floor(Math.random() * list.length)];
 
   const lines = [
     "You are an art teacher designing one short, personal creative activity.",
     "Here is everything the person shared during onboarding:",
     describeProfile(profile),
-    "Design one activity that uses only the materials and tools listed above and respects the time they have available."
+    "Design one concrete activity that uses only the materials and tools listed above and respects the time they have available."
   ];
 
   if (min && max) lines.push(`The activity should take about ${min} to ${max} minutes.`);
   else if (max) lines.push(`The activity should take at most about ${max} minutes.`);
 
+  lines.push(
+    "Build the activity around exactly this combination, picked to keep it different from previous ones:",
+    `- Subject: ${pick(SUBJECTS)}`,
+    `- Approach: ${pick(APPROACHES)}`,
+    `- Format: ${pick(FORMATS)}`,
+    "If part of the combination does not suit the available materials, adapt it — but keep the activity concrete and clearly different."
+  );
+
   if (recent.length) {
     lines.push(
-      "They have recently been offered these activities:",
-      ...recent.map(item => `- ${item}`),
-      "Make this one clearly different from all of them — change the idea, the medium and the starting point, and do not reuse those titles or themes."
+      "Do not repeat these recent activities — change the subject, the medium and the starting point from all of them:",
+      ...recent.map(item => `- ${item}`)
     );
   }
 
   lines.push(
-    `For extra variety, steer this activity around the idea of "${angle}". Adapt or ignore it if it does not suit the materials available.`,
     "Follow these rules:",
+    "- Be direct and specific: say plainly what to make, what to do first and how to begin.",
+    "- Give concrete, ordered steps that could be followed straight away.",
+    "- Leave the outcome open to their own choices, but never be vague about the process.",
     "- Give the activity one clear primary creative goal.",
-    "- Be actionable but not prescriptive: offer possibilities, not instructions to follow exactly.",
-    "- Encourage experimentation; there is no single correct outcome.",
     "- Do not assume any particular skill level.",
     "- Keep any colour or palette suggestion optional.",
     "- Avoid botanical or flower themes.",
@@ -162,7 +203,7 @@ exports.handler = async (event) => {
     generationConfig: {
       responseMimeType: "application/json",
       responseSchema: RESPONSE_SCHEMA,
-      temperature: 0.9
+      temperature: 1
     }
   };
 
