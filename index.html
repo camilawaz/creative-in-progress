@@ -1114,9 +1114,11 @@
       });
     });
 
-    $("#startToday").addEventListener("click", () => {
+    $("#startToday").addEventListener("click", async () => {
       renderActivity();
       navigate("activity");
+      // Generate today's activity on first visit; otherwise show the saved one.
+      if (!appState.generatedActivity) await generateActivity();
     });
 
     $("#startSubmission").addEventListener("click", () => {
