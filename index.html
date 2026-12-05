@@ -1069,13 +1069,26 @@
       $("#regenerateLabel").textContent = isGenerating ? "Generating…" : "Regenerate activity ✦";
     }
 
+    // Summaries of what was generated or submitted recently, so the generator
+    // can deliberately avoid repeating itself.
+    function recentActivitySummaries() {
+      const history = [
+        ...(appState.generatedActivity ? [appState.generatedActivity] : []),
+        ...[...appState.completed].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+      ];
+      return history
+        .map(item => [item.title, item.goal].filter(Boolean).join(" — "))
+        .filter(Boolean)
+        .slice(0, 8);
+    }
+
     async function generateActivity() {
       setGenerating(true);
       try {
         const response = await fetch(GENERATE_ENDPOINT, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ profile: appState.profile })
+          body: JSON.stringify({ profile: appState.profile, recent: recentActivitySummaries() })
         });
 
         let data = {};

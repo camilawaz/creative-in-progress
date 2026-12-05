@@ -42,15 +42,80 @@ function json(statusCode, body) {
   };
 }
 
-function buildPrompt(profile) {
-  const materials = [...(profile.physicalMaterials || []), ...(profile.digitalTools || [])].filter(Boolean);
-  const min = Number(profile.minDuration) || 15;
-  const max = Number(profile.maxDuration) || 30;
+// Turn any profile object into readable bullet lines. Reading the object's own
+// keys means any field added to onboarding in the future is picked up
+// automatically, without editing this function.
+function labelFor(key) {
+  return String(key)
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/[_-]+/g, " ")
+    .toLowerCase()
+    .trim();
+}
 
-  return [
+function describeValue(value) {
+  if (Array.isArray(value)) {
+    return value.filter(item => item !== null && item !== undefined && item !== "").join(", ");
+  }
+  if (value && typeof value === "object") return JSON.stringify(value);
+  return String(value);
+}
+
+function describeProfile(profile) {
+  return Object.entries(profile || {})
+    .filter(([, value]) => {
+      if (value === null || value === undefined || value === "") return false;
+      if (Array.isArray(value) && !value.filter(Boolean).length) return false;
+      return true;
+    })
+    .map(([key, value]) => `- ${labelFor(key)}: ${describeValue(value)}`)
+    .join("\n");
+}
+
+// A random creative angle, so back-to-back generations do not converge on the
+// same idea when the profile barely changes.
+const CREATIVE_ANGLES = [
+  "work from memory",
+  "work from observation",
+  "use a limited palette",
+  "combine two different materials",
+  "work at a very small scale",
+  "work large and gestural",
+  "build the image from repetition or pattern",
+  "start from a single continuous line",
+  "explore negative space",
+  "cut, tear and collage",
+  "layer up and erase back",
+  "make a set of quick studies",
+  "abstract a familiar object",
+  "use just one tool"
+];
+
+function buildPrompt(profile, recent) {
+  const min = Number(profile.minDuration) || 0;
+  const max = Number(profile.maxDuration) || 0;
+  const angle = CREATIVE_ANGLES[Math.floor(Math.random() * CREATIVE_ANGLES.length)];
+
+  const lines = [
     "You are an art teacher designing one short, personal creative activity.",
-    `The person has these materials and tools available: ${materials.join(", ") || "basic drawing materials"}.`,
-    `The activity must fit within about ${min} to ${max} minutes and use only the materials listed above.`,
+    "Here is everything the person shared during onboarding:",
+    describeProfile(profile),
+    "Design one activity that uses only the materials and tools listed above and respects the time they have available."
+  ];
+
+  if (min && max) lines.push(`The activity should take about ${min} to ${max} minutes.`);
+  else if (max) lines.push(`The activity should take at most about ${max} minutes.`);
+
+  if (recent.length) {
+    lines.push(
+      "They have recently been offered these activities:",
+      ...recent.map(item => `- ${item}`),
+      "Make this one clearly different from all of them — change the idea, the medium and the starting point, and do not reuse those titles or themes."
+    );
+  }
+
+  lines.push(
+    `For extra variety, steer this activity around the idea of "${angle}". Adapt or ignore it if it does not suit the materials available.`,
     "Follow these rules:",
     "- Give the activity one clear primary creative goal.",
     "- Be actionable but not prescriptive: offer possibilities, not instructions to follow exactly.",
@@ -60,7 +125,9 @@ function buildPrompt(profile) {
     "- Avoid botanical or flower themes.",
     "Return a short engaging title, the goal, a one-sentence description, the main medium, the exact materials needed, a realistic duration label and its value in minutes, and 4 to 6 ordered steps.",
     "Also include a concrete starting point, an optional palette suggestion, and an optional short encouraging note."
-  ].join("\n");
+  );
+
+  return lines.join("\n");
 }
 
 exports.handler = async (event) => {
@@ -85,8 +152,13 @@ exports.handler = async (event) => {
     return json(400, { error: "Provide a 'profile' object with the onboarding info." });
   }
 
+  // Optional: recent activity summaries so the model can avoid repeating them.
+  const recent = Array.isArray(payload.recent)
+    ? payload.recent.map(item => String(item).trim()).filter(Boolean).slice(0, 10)
+    : [];
+
   const body = {
-    contents: [{ role: "user", parts: [{ text: buildPrompt(profile) }] }],
+    contents: [{ role: "user", parts: [{ text: buildPrompt(profile, recent) }] }],
     generationConfig: {
       responseMimeType: "application/json",
       responseSchema: RESPONSE_SCHEMA,
