@@ -4,8 +4,14 @@
 // The API key is read from GEMINI_API_KEY (set in the Netlify UI) and never
 // reaches the client. Gemini is asked for structured JSON so the activity can
 // be rendered directly.
+//
+// A Flash-Lite model is used on purpose: Netlify cuts synchronous functions
+// off at 10s, and the full Flash models (Gemini 3.x) now "think" before
+// answering, which pushed generation past that limit (504). Flash-Lite is
+// fast and pins an explicit version instead of a -latest alias that can
+// change under us.
 
-const MODEL = "gemini-flash-latest";
+const MODEL = "gemini-3.5-flash-lite";
 const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
 
 const RESPONSE_SCHEMA = {
