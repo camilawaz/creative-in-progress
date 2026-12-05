@@ -116,6 +116,7 @@ Every generated activity must follow a consistent structure.
 | Goal               | The primary creative objective or challenge.      |
 | Description        | Brief introduction explaining the activity.       |
 | Medium             | Main artistic medium or technique.                |
+| Category           | Short label for the type of activity.             |
 | Materials          | Materials and tools required.                     |
 | Estimated duration | Realistic time required to complete the activity. |
 | Instructions       | Actionable, step-by-step guidance.                |
@@ -141,11 +142,13 @@ Activities should also include the following where relevant:
 - Include a tutorial or learning resource when the activity involves a technique that may require additional guidance.
 - Not every activity needs a tutorial.
 - Tutorials should help users understand the technique, not prescribe the final artwork.
+- At this stage references are text only, describing a technique, artist or resource in words.
 
 **Visual reference**
 
 - Optional visual references to help communicate an idea, technique or aesthetic direction.
 - Should provide inspiration rather than a template users are expected to reproduce.
+- Deferred for now: the current version does not use links or visual references.
 
 #### Activity instructions
 
@@ -234,6 +237,7 @@ Each activity should contain:
 - Goal.
 - Description.
 - Medium.
+- Category.
 - Materials.
 - Estimated duration.
 - Ordered instructions.

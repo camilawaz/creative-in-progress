@@ -28,10 +28,12 @@ const RESPONSE_SCHEMA = {
     steps: { type: "array", items: { type: "string" } },
     startingPoint: { type: "string" },
     palette: { type: "string" },
+    tutorial: { type: "string" },
+    reference: { type: "string" },
     note: { type: "string" }
   },
-  required: ["title", "goal", "description", "medium", "materials", "durationLabel", "minutes", "steps"],
-  propertyOrdering: ["title", "goal", "description", "medium", "category", "materials", "durationLabel", "minutes", "steps", "startingPoint", "palette", "note"]
+  required: ["title", "goal", "description", "medium", "category", "materials", "durationLabel", "minutes", "steps"],
+  propertyOrdering: ["title", "goal", "description", "medium", "category", "materials", "durationLabel", "minutes", "steps", "startingPoint", "palette", "tutorial", "reference", "note"]
 };
 
 function json(statusCode, body) {
@@ -70,6 +72,24 @@ function describeProfile(profile) {
     })
     .map(([key, value]) => `- ${labelFor(key)}: ${describeValue(value)}`)
     .join("\n");
+}
+
+// Known onboarding fields, with tolerant aliases so the personalised blocks
+// keep working if the keys are renamed later. Anything else in the profile is
+// still covered by describeProfile above.
+const INTEREST_KEYS = ["creativeInterests", "creativePreferences", "interests"];
+const INFLUENCE_KEYS = ["artisticInfluences", "creativeInfluences", "influences", "inspiration"];
+const GOAL_KEYS = ["creativeGoals", "goals"];
+
+function firstList(profile, keys) {
+  for (const key of keys) {
+    const value = profile ? profile[key] : undefined;
+    if (Array.isArray(value)) {
+      const list = value.filter(item => item !== null && item !== undefined && item !== "");
+      if (list.length) return list;
+    }
+  }
+  return [];
 }
 
 // Variety is built from three independent axes, so consecutive activities
@@ -125,10 +145,32 @@ const FORMATS = [
   "a piece built up in two short bursts"
 ];
 
+// Occasional unexpected directions, used now and then so the set never settles
+// into the same kind of activity over and over. These are twists on technique,
+// surface or process rather than extra subjects.
+const WILDCARDS = [
+  "fold, cut or layer the surface before working on it",
+  "restrict everything to one colour plus black and white",
+  "make the whole piece without lifting the tool from the surface",
+  "work on an unusual surface, such as card, fabric, wood or a found object",
+  "build the image from torn or cut paper first, then add marks on top",
+  "let one repeated mark, shape or stamp do most of the work",
+  "turn the subject into a pattern that repeats across the page",
+  "treat the page as a grid of small squares and fill them one by one",
+  "make it look as if it were printed, using only flat shapes and no shading",
+  "start by hand, then finish one area digitally",
+  "use only the materials left over from a previous activity",
+  "make the piece vertical, working tall instead of wide"
+];
+
 function buildPrompt(profile, recent) {
   const min = Number(profile.minDuration) || 0;
   const max = Number(profile.maxDuration) || 0;
   const pick = list => list[Math.floor(Math.random() * list.length)];
+
+  const interests = firstList(profile, INTEREST_KEYS);
+  const influences = firstList(profile, INFLUENCE_KEYS);
+  const goals = firstList(profile, GOAL_KEYS);
 
   const lines = [
     "You are an art teacher designing one short, personal creative activity.",
@@ -140,6 +182,14 @@ function buildPrompt(profile, recent) {
   if (min && max) lines.push(`The activity should take about ${min} to ${max} minutes.`);
   else if (max) lines.push(`The activity should take at most about ${max} minutes.`);
 
+  // Personalise from the profile. The interest is rotated (one per activity) so
+  // different activities lean on different parts of what they enjoy.
+  const personal = [];
+  if (interests.length) personal.push(`- Feature this creative interest: ${pick(interests)}.`);
+  if (influences.length) personal.push(`- Take loose inspiration from these influences (interpret freely, never copy directly): ${influences.slice(0, 3).join(", ")}.`);
+  if (goals.length) personal.push(`- Point the activity towards this goal: ${pick(goals)}.`);
+  if (personal.length) lines.push("Make it clearly personal by using this context:", ...personal);
+
   lines.push(
     "Build the activity around exactly this combination, picked to keep it different from previous ones:",
     `- Subject: ${pick(SUBJECTS)}`,
@@ -147,6 +197,15 @@ function buildPrompt(profile, recent) {
     `- Format: ${pick(FORMATS)}`,
     "If part of the combination does not suit the available materials, adapt it — but keep the activity concrete and clearly different."
   );
+
+  // Mostly avoid repetition, but now and then deliberately follow up on a past
+  // activity or add a wildcard twist so the set does not become a routine.
+  const roll = Math.random();
+  if (recent.length && roll < 0.25) {
+    lines.push("Make this a follow-up: revisit one of the recent activities below, keeping its subject or idea, but change the medium and the approach so the result is clearly new.");
+  } else if (roll < 0.55) {
+    lines.push(`Add one unexpected direction to keep things fresh: ${pick(WILDCARDS)}.`);
+  }
 
   if (recent.length) {
     lines.push(
@@ -159,13 +218,14 @@ function buildPrompt(profile, recent) {
     "Follow these rules:",
     "- Be direct and specific: say plainly what to make, what to do first and how to begin.",
     "- Give concrete, ordered steps that could be followed straight away.",
-    "- Leave the outcome open to their own choices, but never be vague about the process.",
+    "- Keep the steps direct, but leave the final outcome open to their own choices — offer options for expression, never vague instructions.",
     "- Give the activity one clear primary creative goal.",
     "- Do not assume any particular skill level.",
     "- Keep any colour or palette suggestion optional.",
     "- Avoid botanical or flower themes.",
-    "Return a short engaging title, the goal, a one-sentence description, the main medium, the exact materials needed, a realistic duration label and its value in minutes, and 4 to 6 ordered steps.",
-    "Also include a concrete starting point, an optional palette suggestion, and an optional short encouraging note."
+    "Before answering, check the activity: one clear creative goal; only the listed materials; it fits the time available; clear, actionable steps; a useful starting point; room for personal interpretation; and clearly different from the recent activities. Fix anything that fails, then return the activity.",
+    "Return a short engaging title, the goal, a one-sentence description, the main medium, a short category label (such as Typography, Painting, Illustration, Collage, Printmaking or Paper craft), the exact materials needed, a realistic duration label and its value in minutes, and 4 to 6 ordered steps.",
+    "Also include a concrete starting point, an optional palette suggestion, optional short guidance when a technique needs explaining, an optional text reference (a technique, artist or resource described in words — never a link) and an optional short encouraging note."
   );
 
   return lines.join("\n");

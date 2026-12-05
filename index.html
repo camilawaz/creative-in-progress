@@ -536,6 +536,18 @@
             <div class="material-list" id="profileTools"></div>
           </section>
           <section class="card profile-card">
+            <h2>Creative interests</h2>
+            <div class="material-list" id="profileInterests"></div>
+          </section>
+          <section class="card profile-card">
+            <h2>Artistic influences</h2>
+            <div class="material-list" id="profileInfluences"></div>
+          </section>
+          <section class="card profile-card">
+            <h2>Creative goals</h2>
+            <div class="material-list" id="profileGoals"></div>
+          </section>
+          <section class="card profile-card">
             <h2>Weekly target</h2>
             <p>Choose a flexible number of creative sessions. You can exceed your target.</p>
             <div class="target-control">
@@ -545,9 +557,9 @@
           </section>
           <section class="card profile-card">
             <h2>Activity duration</h2>
-            <p>Activities in this test set range from 15 to 30 minutes, matching the selected onboarding preference.</p>
+            <p>Activities are generated to fit the selected onboarding preference.</p>
             <span class="pill">15–30 minutes</span>
-            <div class="notice"><strong>Testing mode:</strong> all 10 approved example activities are available on every day of the week. This deliberately bypasses the normal daily generation limit.</div>
+            <div class="notice"><strong>Testing mode:</strong> generation is unlimited right now — you can regenerate an activity at any time. The production daily limit is not enforced yet.</div>
           </section>
         </div>
         <div class="section-heading"><h2>Local data</h2></div>
@@ -613,6 +625,19 @@
         "Parallel pen", "Screen-printing materials", "Lino-cutting materials", "Brushes"
       ],
       digitalTools: ["iPad", "Apple Pencil", "Canva", "Procreate"],
+      creativeInterests: [
+        "Paper crafts", "Painting", "Abstract art", "Doodles",
+        "Bold colour", "Dark backgrounds", "Lettering"
+      ],
+      artisticInfluences: [
+        "Jessica Hische", "Martina Flor", "@maserart", "@signsofpower",
+        "@papermintdecor", "@elettr", "@womanoftype", "@goodtype",
+        "@winkandwonder", "@haveaniceday"
+      ],
+      creativeGoals: [
+        "Experiment with materials", "Improve lettering",
+        "Develop illustration and painting skills", "Reconnect with creativity"
+      ],
       weeklyTarget: 5,
       minDuration: 15,
       maxDuration: 30
@@ -857,8 +882,14 @@
       const extra = [];
       if (activity.startingPoint) extra.push(`<p><strong>Starting point:</strong> ${escapeHTML(activity.startingPoint)}</p>`);
       if (activity.palette) extra.push(`<p><strong>Palette ideas:</strong> ${escapeHTML(activity.palette)}</p>`);
+      if (activity.tutorial) extra.push(`<p><strong>If you need guidance:</strong> ${escapeHTML(activity.tutorial)}</p>`);
+      if (activity.reference) {
+        const referenceText = escapeHTML(activity.reference);
+        extra.push(activity.referenceUrl
+          ? `<p><strong>Reference:</strong> <a href="${escapeHTML(activity.referenceUrl)}" target="_blank" rel="noopener noreferrer">${referenceText}</a></p>`
+          : `<p><strong>Reference:</strong> ${referenceText}</p>`);
+      }
       if (activity.note) extra.push(`<p><em>${escapeHTML(activity.note)}</em></p>`);
-      if (activity.reference) extra.push(`<p><strong>Visual reference:</strong> <a href="${activity.referenceUrl}" target="_blank" rel="noopener noreferrer">${escapeHTML(activity.reference)}</a></p>`);
       $("#activityExtra").innerHTML = extra.join("");
     }
 
@@ -1024,8 +1055,12 @@
        9. Profile rendering and local data deletion
     --------------------------------------------------------- */
     function renderProfile() {
-      $("#profileMaterials").innerHTML = appState.profile.physicalMaterials.map(item => `<span class="tag">${escapeHTML(item)}</span>`).join("");
-      $("#profileTools").innerHTML = appState.profile.digitalTools.map(item => `<span class="tag">${escapeHTML(item)}</span>`).join("");
+      const tags = list => (Array.isArray(list) ? list : []).map(item => `<span class="tag">${escapeHTML(item)}</span>`).join("");
+      $("#profileMaterials").innerHTML = tags(appState.profile.physicalMaterials);
+      $("#profileTools").innerHTML = tags(appState.profile.digitalTools);
+      $("#profileInterests").innerHTML = tags(appState.profile.creativeInterests);
+      $("#profileInfluences").innerHTML = tags(appState.profile.artisticInfluences);
+      $("#profileGoals").innerHTML = tags(appState.profile.creativeGoals);
       $("#targetSlider").value = appState.profile.weeklyTarget;
       $("#targetValue").textContent = appState.profile.weeklyTarget;
     }
@@ -1058,6 +1093,9 @@
         steps,
         startingPoint: String(raw.startingPoint || "").trim(),
         palette: String(raw.palette || "").trim(),
+        tutorial: String(raw.tutorial || "").trim(),
+        reference: String(raw.reference || "").trim(),
+        referenceUrl: String(raw.referenceUrl || "").trim(),
         note: String(raw.note || "").trim()
       };
     }
