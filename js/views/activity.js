@@ -3,20 +3,20 @@
 // The browser sends the saved onboarding profile to the Netlify Function,
 // which adds the API key and asks Gemini for a new activity. The key never
 // reaches the client.
-import { $, escapeHTML, showToast } from "../utils.js";
+import { $, escapeHTML, showToast, icon } from "../utils.js";
 import { appState, currentActivity } from "../state.js";
 import { writeSavedState } from "../storage.js";
 import { GENERATE_ENDPOINT } from "../config.js";
 
 export function renderActivity() {
   const activity = currentActivity();
-  $("#activityNumber").textContent = "✦ AI activity";
+  $("#activityNumber").innerHTML = `${icon("sparkle")} AI activity`;
 
   if (!activity) {
     $("#activityTitle").textContent = "Ready when you are";
     $("#activityDescription").textContent = "Generate a personalised creative activity that fits your materials, goals and available time.";
-    $("#activityDuration").textContent = "◷ —";
-    $("#activityMedium").textContent = "✎ —";
+    $("#activityDuration").innerHTML = `${icon("clock")} —`;
+    $("#activityMedium").innerHTML = `${icon("palette")} —`;
     $("#activityCategory").textContent = "AI activity";
     $("#activityGoal").textContent = "Generate a personalised activity to get started.";
     $("#activitySteps").innerHTML = "";
@@ -27,8 +27,8 @@ export function renderActivity() {
 
   $("#activityTitle").textContent = activity.title;
   $("#activityDescription").textContent = activity.description;
-  $("#activityDuration").textContent = `◷ ${activity.duration}`;
-  $("#activityMedium").textContent = `✎ ${activity.medium}`;
+  $("#activityDuration").innerHTML = `${icon("clock")} ${escapeHTML(activity.duration)}`;
+  $("#activityMedium").innerHTML = `${icon("palette")} ${escapeHTML(activity.medium)}`;
   $("#activityCategory").textContent = activity.category;
   $("#activityGoal").textContent = activity.goal;
   $("#activitySteps").innerHTML = activity.steps.map(step => `<li>${escapeHTML(step)}</li>`).join("");
@@ -80,7 +80,7 @@ function setGenerating(isGenerating) {
   button.disabled = isGenerating;
   button.setAttribute("aria-busy", isGenerating ? "true" : "false");
   $("#regenerateSpinner").classList.toggle("hidden", !isGenerating);
-  $("#regenerateLabel").textContent = isGenerating ? "Generating…" : "Regenerate activity ✦";
+  $("#regenerateLabel").innerHTML = isGenerating ? "Generating…" : `Regenerate activity ${icon("arrows-clockwise")}`;
 }
 
 // Summaries of what was generated or submitted recently, so the generator can

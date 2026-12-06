@@ -1,5 +1,5 @@
 // Journal list, recent-work list and the read-only detail view.
-import { $, $$, escapeHTML, formatDate } from "../utils.js";
+import { $, $$, escapeHTML, formatDate, icon } from "../utils.js";
 import { appState, uiState } from "../state.js";
 import { writeSavedState } from "../storage.js";
 
@@ -7,13 +7,13 @@ export function journalItemHTML(entry) {
   const imageUrl = entry.image ? URL.createObjectURL(entry.image) : "";
   // Each generated object URL is revoked on the next render.
   return `<article class="journal-item" data-entry-id="${escapeHTML(entry.id)}">
-    <div class="journal-thumb">${imageUrl ? `<img src="${imageUrl}" alt="">` : `<span class="thumb-placeholder">✳</span>`}</div>
+    <div class="journal-thumb">${imageUrl ? `<img src="${imageUrl}" alt="">` : `<span class="thumb-placeholder">${icon("image")}</span>`}</div>
     <div>
       <h3>${escapeHTML(entry.title)}</h3>
       <p>${escapeHTML(entry.reflection || "A creative session documented.")}</p>
-      <span class="journal-date">▦ ${formatDate(entry.date)}</span>
+      <span class="journal-date">${icon("calendar-blank")} ${formatDate(entry.date)}</span>
     </div>
-    <button class="bookmark-button" type="button" data-favourite="${escapeHTML(entry.id)}" aria-label="Toggle favourite">${appState.favourites.includes(entry.id) ? "★" : "☆"}</button>
+    <button class="bookmark-button" type="button" data-favourite="${escapeHTML(entry.id)}" aria-label="Toggle favourite">${icon(appState.favourites.includes(entry.id) ? "bookmark-simple-fill" : "bookmark-simple")}</button>
   </article>`;
 }
 
@@ -44,7 +44,7 @@ export function renderJournal() {
   if (uiState.currentFilter === "recent") entries = entries.slice(0, 10);
   if (uiState.currentFilter === "favourites") entries = entries.filter(entry => appState.favourites.includes(entry.id));
   if (!entries.length) {
-    list.innerHTML = `<div class="empty-state"><div class="empty-icon">▧</div><strong>${uiState.currentFilter === "favourites" ? "No favourites yet." : "Your journal is waiting for its first entry."}</strong><p class="subtle">Complete an activity and add a photo to keep a record of your creative process.</p></div>`;
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">${icon("image")}</div><strong>${uiState.currentFilter === "favourites" ? "No favourites yet." : "Your journal is waiting for its first entry."}</strong><p class="subtle">Complete an activity and add a photo to keep a record of your creative process.</p></div>`;
     return;
   }
   list.innerHTML = entries.map(entry => journalItemHTML(entry)).join("");
@@ -55,7 +55,7 @@ export function renderRecentWork() {
   const recent = [...appState.completed].sort((a, b) => b.createdAt - a.createdAt).slice(0, 3);
   const container = $("#recentWork");
   if (!recent.length) {
-    container.innerHTML = `<div class="empty-state"><div class="empty-icon">✳</div><strong>Your creative work will appear here.</strong><p class="subtle">Complete an activity and add a photo to start your journal.</p></div>`;
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">${icon("sparkle")}</div><strong>Your creative work will appear here.</strong><p class="subtle">Complete an activity and add a photo to start your journal.</p></div>`;
     return;
   }
   container.innerHTML = recent.map(entry => journalItemHTML(entry)).join("");

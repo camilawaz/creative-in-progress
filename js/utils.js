@@ -22,6 +22,12 @@ export function escapeHTML(value = "") {
   })[char]);
 }
 
+// Decorative icon from the inline Phosphor sprite in index.html. Sizing and
+// colour come from CSS (.icon is 1em and uses currentColor).
+export function icon(name) {
+  return `<svg class="icon" aria-hidden="true"><use href="#icon-${name}"></use></svg>`;
+}
+
 export function showToast(message) {
   const toast = $("#toast");
   toast.textContent = message;

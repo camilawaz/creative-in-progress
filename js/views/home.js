@@ -1,5 +1,5 @@
 // Home view: hero, weekly progress, streak and recent work.
-import { $, localDateKey } from "../utils.js";
+import { $, localDateKey, icon } from "../utils.js";
 import { getCompletedThisWeek, getStreak } from "../state.js";
 import { renderRecentWork } from "./journal.js";
 
@@ -16,7 +16,7 @@ function renderWeek() {
     const done = completedDates.has(key);
     const today = key === todayKey;
     return `<div class="day ${done ? "done" : ""} ${today ? "today" : ""}">
-      ${name}<span class="day-state">${done ? "✓" : "○"}</span>
+      ${name}<span class="day-state">${icon(done ? "check" : "circle")}</span>
     </div>`;
   }).join("");
 }
