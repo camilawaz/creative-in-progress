@@ -83,7 +83,6 @@ h2, h3 {
   font-size: 21px; font-weight: 900;
 }
 .brand-name { font-size: 16px; line-height: .94; font-weight: 950; letter-spacing: -.06em; }
-.top-actions { display: flex; align-items: center; gap: 10px; }
 .icon-button {
   border: 1px solid var(--line); background: rgba(255,255,255,.88);
   color: var(--ink); width: 42px; height: 42px; border-radius: 50%;

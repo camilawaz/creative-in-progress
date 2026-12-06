@@ -10,7 +10,6 @@ import { GENERATE_ENDPOINT } from "../config.js";
 
 export function renderActivity() {
   const activity = currentActivity();
-  $("#activityNumber").innerHTML = `${icon("sparkle")} AI activity`;
 
   if (!activity) {
     $("#activityTitle").textContent = "Ready when you are";

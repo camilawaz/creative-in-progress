@@ -77,7 +77,6 @@ function bindEvents() {
 
 // Load saved data or create the prefilled testing profile.
 async function initialise() {
-  $("#todayLabel").textContent = new Date().toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
   try {
     const saved = await readSavedState();
     if (saved) {
