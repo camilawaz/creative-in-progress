@@ -1,0 +1,5 @@
+# Editor / IDE generated
+.trae-html-share-packages/
+
+# macOS
+.DS_Store
