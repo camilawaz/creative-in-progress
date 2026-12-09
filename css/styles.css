@@ -460,7 +460,8 @@ body.welcome-active .regenerate-button { display: none; }
 /* ---------------------------------------------------------
    10. Activity loader
    Full-screen loading state shown while an activity is being
-   generated. Sits below the header, which stays visible.
+   generated. Sits below the header, which stays visible, and
+   locks scrolling so the header cannot be scrolled away.
 --------------------------------------------------------- */
 .loader {
   position: fixed; inset: 0; z-index: 55;
@@ -473,18 +474,7 @@ body.welcome-active .regenerate-button { display: none; }
   opacity: 0; visibility: hidden; pointer-events: none;
   transition: opacity .35s ease, visibility 0s linear .35s;
 }
-/* Blobs reuse the entry-page shapes and drift gently. translate/scale are used
-   so the existing rotate transforms on the shapes are preserved. */
-.loader-blobs { position: absolute; inset: var(--topbar-h) 0 0 0; overflow: hidden; pointer-events: none; }
-.loader-blobs .blob { position: absolute; display: block; }
-.loader-blobs .blob-a { animation: blob-drift-a 9s ease-in-out infinite; }
-.loader-blobs .blob-b { animation: blob-drift-b 11s ease-in-out infinite; }
-.loader-blobs .blob-c { animation: blob-drift-c 8s ease-in-out infinite; }
-.loader-blobs .blob-d { animation: blob-drift-d 10s ease-in-out infinite; }
-@keyframes blob-drift-a { 0%, 100% { translate: 0 0; } 50% { translate: 12px 14px; } }
-@keyframes blob-drift-b { 0%, 100% { translate: 0 0; } 50% { translate: -14px 10px; } }
-@keyframes blob-drift-c { 0%, 100% { translate: 0 0; } 50% { translate: 10px -14px; } }
-@keyframes blob-drift-d { 0%, 100% { translate: 0 0; } 50% { translate: -12px -12px; } }
+body.loader-active { overflow: hidden; }
 .loader-content {
   position: relative; z-index: 1;
   display: flex; flex-direction: column; align-items: center; gap: 18px;
@@ -506,7 +496,6 @@ body.welcome-active .regenerate-button { display: none; }
   50% { transform: rotate(-8deg) scale(1.08); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .loader-blobs .blob { animation: none; }
   .loader-mark { animation: none; }
 }
 

@@ -4,7 +4,7 @@ import { appState, uiState, resetAppState, hydrateAppState } from "./state.js";
 import { readSavedState, writeSavedState, deleteSavedState } from "./storage.js";
 import { navigate } from "./navigation.js";
 import { renderHome } from "./views/home.js";
-import { renderActivity, generateActivity } from "./views/activity.js";
+import { renderActivity, generateActivity, showActivityLoader } from "./views/activity.js";
 import { renderJournal } from "./views/journal.js";
 import { renderProfile } from "./views/profile.js";
 import { removeSelectedImage, processImage, openReview, confirmSubmission } from "./views/submission.js";
@@ -112,6 +112,7 @@ async function initialise() {
   const params = new URLSearchParams(window.location.search);
   const forceOnboarding = params.get("onboarding") === "1";
   const forceTest = params.get("test") === "1";
+  const forceLoader = params.get("loader") === "1";
 
   try {
     const saved = await readSavedState();
@@ -142,9 +143,12 @@ async function initialise() {
   renderJournal();
   renderProfile();
 
-  if (appState.onboarded !== true) {
+  if (appState.onboarded !== true && !forceLoader) {
     showWelcome();
   }
+
+  // ?loader=1 - pin the activity loading screen open to work on its design.
+  if (forceLoader) showActivityLoader(true);
 
   try {
     await writeSavedState();

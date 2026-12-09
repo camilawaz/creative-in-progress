@@ -74,6 +74,16 @@ function normaliseGeneratedActivity(raw) {
   };
 }
 
+// Show or hide the full-screen activity loading screen. Exported so it can be
+// forced open with ?loader=1 to work on its design locally.
+export function showActivityLoader(isLoading) {
+  const loader = $("#activityLoader");
+  if (loader) loader.classList.toggle("is-hidden", !isLoading);
+  // Lock scrolling and return to the top so the header stays visible.
+  document.body.classList.toggle("loader-active", isLoading);
+  if (isLoading) window.scrollTo(0, 0);
+}
+
 // While an activity is generating, show the full-screen loader rather than a
 // loading state on the regenerate button.
 function setGenerating(isGenerating) {
@@ -82,8 +92,7 @@ function setGenerating(isGenerating) {
     button.disabled = isGenerating;
     button.setAttribute("aria-busy", isGenerating ? "true" : "false");
   }
-  const loader = $("#activityLoader");
-  if (loader) loader.classList.toggle("is-hidden", !isGenerating);
+  showActivityLoader(isGenerating);
 }
 
 // Summaries of what was generated or submitted recently, so the generator can
