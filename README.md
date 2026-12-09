@@ -2,12 +2,12 @@
 
 Uma app que transforma o desejo de criar numa prática mais regular. A partir dos interesses, materiais disponíveis e tempo de cada pessoa, a IA propõe atividades criativas personalizadas, que podem ser documentadas num diário pessoal.
 
-**Ver online:** [https://creative-in-progress.netlify.app/](https://creative-in-progress.netlify.app/)
+**Ver online:** <https://creative-in-progress.netlify.app/>
 
 ## Pitch e motion
 
-- **Pitch (30 s):** [Adicionar link depois]
-- **Motion da app:** [Adicionar link depois]
+- **Pitch (30 s):** \[Adicionar link depois]
+- **Motion da app:** \[Adicionar link depois]
 
 ## O problema
 
@@ -18,7 +18,7 @@ A app procura reduzir essa barreira com propostas concretas, adaptadas ao perfil
 ## Como funciona
 
 1. **Input:** A pessoa cria um perfil com os seus interesses, referências, objetivos, materiais e ferramentas disponíveis, além do tempo que tem para cada sessão.
-2. **IA:** Uma Netlify Function envia o perfil e um resumo de atividades recentes para o Gemini, que gera uma atividade estruturada e personalizada.
+2. **IA:** O perfil e um resumo de atividades recentes são enviados para o Gemini, que gera uma atividade estruturada e personalizada. 
 3. **Output:** A app apresenta o objetivo, os materiais, a duração e os passos sugeridos. Depois de criar, a pessoa pode carregar uma fotografia e adicionar uma reflexão ao seu Creative Journal.
 
 ## Stack e decisões técnicas
@@ -35,19 +35,15 @@ A arquitectura é *local-first*: não existem contas de utilizador, sincronizaç
 1. Clonar o repositório:
 
    `git clone https://github.com/camilawaz/creative-in-progress.git`
-
 2. Entrar na pasta do projecto:
 
    `cd creative-in-progress`
-
 3. Instalar a [Netlify CLI](https://docs.netlify.com/cli/get-started/):
 
    `npm install -g netlify-cli`
-
 4. Criar um ficheiro `.env` na raiz do projecto e definir a variável:
 
    `GEMINI_API_KEY=...`
-
 5. Iniciar a aplicação:
 
    `netlify dev`
@@ -57,8 +53,6 @@ A aplicação fica disponível no endereço local indicado pela CLI. Não coloca
 ## Testes e próximos passos
 
 A aplicação inclui um perfil de teste e atalhos para facilitar a validação do onboarding. A qualidade das atividades deve ser avaliada quanto à personalização, adequação dos materiais e duração, clareza das instruções e variedade.
-
-**Notas dos testes:** [Adicionar observações dos testes com utilizadores, problemas encontrados e melhorias prioritárias.]
 
 ## Autor
 
