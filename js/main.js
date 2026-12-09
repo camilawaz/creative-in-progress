@@ -8,6 +8,8 @@ import { renderActivity, generateActivity } from "./views/activity.js";
 import { renderJournal } from "./views/journal.js";
 import { renderProfile } from "./views/profile.js";
 import { removeSelectedImage, processImage, openReview, confirmSubmission } from "./views/submission.js";
+import { openOnboarding, useTestingProfile } from "./views/onboarding.js";
+import { DEFAULT_PROFILE } from "./config.js";
 
 function bindEvents() {
   $$("[data-view]").forEach(button => {
@@ -58,6 +60,15 @@ function bindEvents() {
 
   $("#deleteAllData").addEventListener("click", () => $("#deleteDialog").showModal());
   $("#cancelDelete").addEventListener("click", () => $("#deleteDialog").close());
+  $("#redoOnboarding").addEventListener("click", () => openOnboarding({ prefill: true }));
+  $("#createProfile").addEventListener("click", () => {
+    hideWelcome();
+    openOnboarding({ prefill: false });
+  });
+  $("#skipToTesting").addEventListener("click", () => {
+    hideWelcome();
+    useTestingProfile();
+  });
   $("#confirmDelete").addEventListener("click", async () => {
     try {
       await deleteSavedState();
@@ -75,23 +86,69 @@ function bindEvents() {
   });
 }
 
-// Load saved data or create the prefilled testing profile.
+// Localhost and Netlify deploy-preview/branch hosts. Used to skip onboarding
+// with the testing profile so the flow is not in the way during development.
+// Production always runs the real onboarding.
+function isPreviewEnvironment() {
+  const host = window.location.hostname;
+  return host === "localhost" || host === "127.0.0.1" ||
+    host.startsWith("deploy-preview-") || host.includes("--");
+}
+
+// Entry page shown before onboarding on first run.
+function showWelcome() {
+  $("#welcomeView").hidden = false;
+  document.body.classList.add("welcome-active");
+}
+
+function hideWelcome() {
+  $("#welcomeView").hidden = true;
+  document.body.classList.remove("welcome-active");
+}
+
 async function initialise() {
+  const params = new URLSearchParams(window.location.search);
+  const forceOnboarding = params.get("onboarding") === "1";
+  const forceTest = params.get("test") === "1";
+
   try {
     const saved = await readSavedState();
-    if (saved) {
-      hydrateAppState(saved);
-    } else {
-      await writeSavedState();
-    }
+    if (saved) hydrateAppState(saved);
   } catch (error) {
     console.error(error);
     showToast("Local storage is unavailable. Changes may not persist.");
   }
+
+  if (forceOnboarding) {
+    // ?onboarding=1 — force the real first-run wizard, even if a profile exists.
+    appState.onboarded = false;
+  } else if (forceTest) {
+    // ?test=1 — always use the testing profile and skip onboarding.
+    appState.profile = structuredClone(DEFAULT_PROFILE);
+    appState.onboarded = true;
+  } else if (appState.onboarded !== true && isPreviewEnvironment()) {
+    // On localhost and deploy previews, skip onboarding with the testing profile.
+    appState.profile = structuredClone(DEFAULT_PROFILE);
+    appState.onboarded = true;
+  }
+
+  $("#todayLabel").textContent = new Date().toLocaleDateString(undefined, {
+    weekday: "short", day: "numeric", month: "short"
+  });
   renderHome();
   renderActivity();
   renderJournal();
   renderProfile();
+
+  if (appState.onboarded !== true) {
+    showWelcome();
+  }
+
+  try {
+    await writeSavedState();
+  } catch (error) {
+    console.error(error);
+  }
 }
 
 bindEvents();

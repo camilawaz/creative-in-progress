@@ -11,4 +11,5 @@ export function renderProfile() {
   $("#profileGoals").innerHTML = tags(appState.profile.creativeGoals);
   $("#targetSlider").value = appState.profile.weeklyTarget;
   $("#targetValue").textContent = appState.profile.weeklyTarget;
+  $("#profileDuration").textContent = `${appState.profile.minDuration}–${appState.profile.maxDuration} minutes`;
 }

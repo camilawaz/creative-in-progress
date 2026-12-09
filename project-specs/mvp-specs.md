@@ -31,6 +31,8 @@ Creative people who want to develop or reconnect with an artistic practice, part
 
 Users configure their creative profile during onboarding. This information provides the context for generating relevant activities.
 
+The onboarding flow itself — its screens, navigation, name capture and the testing-profile escape hatch — is specified in [onboarding-specs.md](./onboarding-specs.md). This section remains the source of truth for the option values collected.
+
 **Creative interests and preferences**
 
 - Areas of creative interest.
@@ -439,6 +441,12 @@ The testing setup should make it possible to evaluate different activities and c
 - Activities are generated on demand, not automatically.
 - Users receive one activity per day in production.
 - User data remains local, even though activity generation uses an external AI service.
+
+### Future direction (deferred)
+
+A login step will eventually precede onboarding, and the profile will become account-bound rather than device-only. Onboarding and the profile view are therefore built as self-contained, replaceable modules that do not assume device-only storage, so authentication can be introduced in front of them later.
+
+The MVP remains fully local-first, and no authentication design is in scope now. See [onboarding-specs.md](./onboarding-specs.md).
 
 ## 7. MVP success criteria
 

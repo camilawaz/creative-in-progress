@@ -77,6 +77,8 @@ function streakMessage(streak, hasAnyActivity) {
 }
 
 export function renderHome() {
+  // Greet the user by the name captured during onboarding.
+  $("#homeName").textContent = (appState.profile.name || "").trim() || "there";
   // Count distinct days with at least one completed activity this week.
   const completedDays = new Set(getCompletedThisWeek().map(entry => entry.date)).size;
   const weeklyProgress = Math.min(100, (completedDays / 7) * 100);

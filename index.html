@@ -43,6 +43,9 @@
         <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#icon-sparkle"></use></svg></span>
         <span class="brand-name">Creative<br>In Progress</span>
       </button>
+      <div class="top-actions">
+        <span class="eyebrow" id="todayLabel"></span>
+      </div>
     </header>
 
     <main>
@@ -50,7 +53,7 @@
       <section class="view active" id="homeView" aria-labelledby="homeTitle">
         <div class="hero">
           <div class="hero-content">
-            <h1 class="serif" id="homeTitle">Hey,<br>Camila.</h1>
+            <h1 class="serif" id="homeTitle">Hey,<br><span id="homeName">there</span>.</h1>
             <p>Another day to create, explore and see where it takes you.</p>
             <button class="button" id="startToday">View today's activity <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
           </div>
@@ -168,11 +171,11 @@
         </div>
       </section>
 
-      <!-- PROFILE VIEW: prefilled test profile, not onboarding -->
+      <!-- PROFILE VIEW: the user's creative profile -->
       <section class="view" id="profileView" aria-labelledby="profileTitle">
-        <div class="eyebrow">Test profile</div>
+        <div class="eyebrow">Your profile</div>
         <h1 class="serif page-heading" id="profileTitle">Your creative<br>practice</h1>
-        <p class="intro">This prototype is preloaded with the onboarding simulation data. There is no onboarding flow in this version.</p>
+        <p class="intro">These are the preferences your activities are built from. Update them any time.</p>
         <div class="profile-grid">
           <section class="card profile-card">
             <h2>Physical materials</h2>
@@ -204,19 +207,55 @@
           </section>
           <section class="card profile-card">
             <h2>Activity duration</h2>
-            <p>Activities are generated to fit the selected onboarding preference.</p>
-            <span class="pill">15–30 minutes</span>
+            <p>Activities are generated to fit the duration range you chose.</p>
+            <span class="pill" id="profileDuration">15–30 minutes</span>
             <div class="notice"><strong>Testing mode:</strong> generation is unlimited right now — you can regenerate an activity at any time. The production daily limit is not enforced yet.</div>
           </section>
         </div>
         <div class="section-heading"><h2>Local data</h2></div>
         <section class="card profile-card">
           <p>Your activities, uploaded artwork and reflections are stored in this browser. They are not uploaded to a server. Clearing browser data can permanently remove them.</p>
-          <button class="button outline" id="deleteAllData">Delete all app data</button>
+          <div class="profile-actions">
+            <button class="button outline" id="redoOnboarding">Redo onboarding</button>
+            <button class="button outline" id="deleteAllData">Delete all app data</button>
+          </div>
         </section>
       </section>
     </main>
   </div>
+
+  <!-- First-run onboarding wizard. Shown until the profile is set up. -->
+  <section class="onboarding" id="onboardingView" hidden aria-label="Set up your creative profile">
+    <div class="onboarding-inner">
+      <div class="onboarding-progress" id="onboardingProgress" aria-hidden="true"></div>
+      <div class="onboarding-body" id="onboardingBody"></div>
+      <div class="onboarding-footer">
+        <button class="text-button" id="onboardingBack" type="button">Back</button>
+        <button class="button" id="onboardingNext" type="button">Next</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Entry page. The first thing a new visitor sees, before onboarding. -->
+  <section class="welcome" id="welcomeView" hidden aria-label="Welcome to Creative In Progress">
+    <div class="welcome-blobs" aria-hidden="true">
+      <span class="blob blob-a"></span>
+      <span class="blob blob-b"></span>
+      <span class="blob blob-c"></span>
+      <span class="blob blob-d"></span>
+    </div>
+    <div class="welcome-inner">
+      <div class="welcome-content">
+        <div class="welcome-logo">
+          <span class="welcome-mark"><svg class="icon" aria-hidden="true"><use href="#icon-sparkle"></use></svg></span>
+          <span class="welcome-name">Creative<br>In Progress</span>
+        </div>
+        <p class="welcome-tagline">Personalised creative activities that fit your materials, your interests and the time you have.</p>
+        <button class="button" id="createProfile" type="button">Create your profile <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
+      </div>
+    </div>
+    <button class="welcome-skip" id="skipToTesting" type="button">Use testing profile instead</button>
+  </section>
 
   <!-- Testing only: regenerate the AI activity. Remove before production. -->
   <button class="regenerate-button hidden" id="regenerateActivity" type="button">
