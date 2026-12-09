@@ -74,12 +74,16 @@ function normaliseGeneratedActivity(raw) {
   };
 }
 
+// While an activity is generating, show the full-screen loader rather than a
+// loading state on the regenerate button.
 function setGenerating(isGenerating) {
   const button = $("#regenerateActivity");
-  button.disabled = isGenerating;
-  button.setAttribute("aria-busy", isGenerating ? "true" : "false");
-  $("#regenerateSpinner").classList.toggle("hidden", !isGenerating);
-  $("#regenerateLabel").innerHTML = isGenerating ? "Generating…" : `Regenerate activity ${icon("arrows-clockwise")}`;
+  if (button) {
+    button.disabled = isGenerating;
+    button.setAttribute("aria-busy", isGenerating ? "true" : "false");
+  }
+  const loader = $("#activityLoader");
+  if (loader) loader.classList.toggle("is-hidden", !isGenerating);
 }
 
 // Summaries of what was generated or submitted recently, so the generator can

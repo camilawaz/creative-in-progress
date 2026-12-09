@@ -78,7 +78,9 @@ function bindEvents() {
       renderHome();
       renderJournal();
       navigate("home");
-      showToast("Local app data deleted.");
+      // Data is gone, so return the user to the entry page as if it were a
+      // first visit, rather than showing the app with default profile data.
+      showWelcome();
     } catch (error) {
       console.error(error);
       showToast("Couldn't delete local data. Please try again.");

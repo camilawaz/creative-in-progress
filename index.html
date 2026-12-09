@@ -260,9 +260,23 @@
 
   <!-- Testing only: regenerate the AI activity. Remove before production. -->
   <button class="regenerate-button hidden" id="regenerateActivity" type="button">
-    <span class="regenerate-spinner hidden" id="regenerateSpinner" aria-hidden="true"></span>
-    <span id="regenerateLabel">Regenerate activity <svg class="icon" aria-hidden="true"><use href="#icon-arrows-clockwise"></use></svg></span>
+    Regenerate activity <svg class="icon" aria-hidden="true"><use href="#icon-arrows-clockwise"></use></svg>
   </button>
+
+  <!-- Loading screen shown while an activity is being generated. The header
+       stays visible above it so the screen still feels like the app. -->
+  <div class="loader is-hidden" id="activityLoader" role="status" aria-live="polite">
+    <div class="loader-blobs" aria-hidden="true">
+      <span class="blob blob-a"></span>
+      <span class="blob blob-b"></span>
+      <span class="blob blob-c"></span>
+      <span class="blob blob-d"></span>
+    </div>
+    <div class="loader-content">
+      <span class="loader-mark" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-sparkle"></use></svg></span>
+      <p class="loader-text">Generating your activity</p>
+    </div>
+  </div>
 
   <!-- Persistent bottom navigation -->
   <nav class="bottom-nav" aria-label="Main navigation">
