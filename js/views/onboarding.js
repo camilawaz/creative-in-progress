@@ -3,7 +3,7 @@
 //
 // Kept self-contained so a future login step can sit in front of it without
 // this module assuming device-only storage. See project-specs/onboarding-specs.md.
-import { $, $$, escapeHTML, showToast } from "../utils.js";
+import { $, $$, escapeHTML, showToast, icon } from "../utils.js";
 import { appState } from "../state.js";
 import { DEFAULT_PROFILE, PROFILE_OPTIONS } from "../config.js";
 import { writeSavedState } from "../storage.js";
@@ -17,7 +17,7 @@ const STEPS = [
   { kind: "chips", title: "What sparks your interest?", subtitle: "Pick the areas you'd like more of.", field: "creativeInterests", options: "creativeInterests", extra: "influences" },
   { kind: "materials", title: "What do you have to work with?", subtitle: "Activities only use materials you actually have." },
   { kind: "duration", title: "How much time do you usually have?", subtitle: "Activities are generated to fit this window." },
-  { kind: "target", title: "How many creative days a week?", subtitle: "A flexible goal — you can always do more." },
+  { kind: "target", title: "How many creative days a week?", subtitle: "A flexible goal. You can always do more." },
   { kind: "review", title: "You're all set", subtitle: "Here's what we'll build your activities from." }
 ];
 
@@ -87,6 +87,18 @@ function chipAdd(field, placeholder) {
   </div>`;
 }
 
+function reviewItem(label, value, step) {
+  const text = String(value || "").trim();
+  return `<div class="review-item">
+    <div class="review-item-text">
+      <span class="review-label">${escapeHTML(label)}</span>
+      <span class="review-value ${text ? "" : "empty"}">${text ? escapeHTML(text) : "Not set"}</span>
+    </div>
+    <button type="button" class="review-edit" data-edit-step="${step}"
+      aria-label="Edit ${escapeHTML(label)}">${icon("pencil")}</button>
+  </div>`;
+}
+
 function stepBody(step) {
   switch (step.kind) {
     case "welcome":
@@ -100,8 +112,9 @@ function stepBody(step) {
       return chipGroup(step.field, PROFILE_OPTIONS[step.options]) +
         chipAdd(step.field, "Add your own") +
         (step.extra === "influences" ? `
-        <label class="field-label" for="onboardingInfluences">Artists or accounts that inspire you <span class="subtle">Optional</span></label>
-        <textarea id="onboardingInfluences" placeholder="e.g. Jessica Hische, @goodtype">${escapeHTML(draft.artisticInfluences.join(", "))}</textarea>` : "");
+        <h3 class="onboarding-subhead">Artists or accounts that inspire you <span class="subtle">Optional</span></h3>
+        ${chipGroup("artisticInfluences", [])}
+        ${chipAdd("artisticInfluences", "Add an artist or account")}` : "");
 
     case "materials":
       return `
@@ -125,19 +138,18 @@ function stepBody(step) {
           <input id="onboardingTarget" type="range" min="1" max="7" step="1" value="${draft.weeklyTarget}">
           <span class="target-value" id="onboardingTargetValue">${draft.weeklyTarget}</span>
         </div>
-        <p class="subtle">Your target helps track progress — it never blocks you.</p>`;
+        <p class="subtle">Your target helps track progress. It never blocks you.</p>`;
 
     case "review":
-      return `
-        <div class="onboarding-summary">
-          <p><strong>Name:</strong> ${escapeHTML(draft.name.trim())}</p>
-          <p><strong>Goals:</strong> ${escapeHTML(draft.creativeGoals.join(", ")) || "—"}</p>
-          <p><strong>Interests:</strong> ${escapeHTML(draft.creativeInterests.join(", ")) || "—"}</p>
-          ${draft.artisticInfluences.length ? `<p><strong>Influences:</strong> ${escapeHTML(draft.artisticInfluences.join(", "))}</p>` : ""}
-          <p><strong>Materials:</strong> ${escapeHTML([...draft.physicalMaterials, ...draft.digitalTools].join(", ")) || "—"}</p>
-          <p><strong>Time:</strong> ${draft.minDuration}–${draft.maxDuration} minutes</p>
-          <p><strong>Weekly target:</strong> ${draft.weeklyTarget} days</p>
-        </div>`;
+      return `<div class="review-list">${[
+        reviewItem("Name", draft.name.trim(), 0),
+        reviewItem("Goals", draft.creativeGoals.join(", "), 1),
+        reviewItem("Interests", draft.creativeInterests.join(", "), 2),
+        reviewItem("Influences", draft.artisticInfluences.join(", "), 2),
+        reviewItem("Materials", [...draft.physicalMaterials, ...draft.digitalTools].join(", "), 3),
+        reviewItem("Time", `${draft.minDuration} to ${draft.maxDuration} minutes`, 4),
+        reviewItem("Weekly target", `${draft.weeklyTarget} days`, 5)
+      ].join("")}</div>`;
 
     default:
       return "";
@@ -193,6 +205,13 @@ function addCustomChoice(field) {
   renderStep();
 }
 
+function jumpToStep(target) {
+  if (Number.isInteger(target) && target >= 0 && target < STEPS.length) {
+    index = target;
+    renderStep();
+  }
+}
+
 function selectDuration(i) {
   const preset = PROFILE_OPTIONS.durationPresets[i];
   if (!preset) return;
@@ -234,11 +253,15 @@ function finishOnboarding() {
     maxDuration: draft.maxDuration,
     weeklyTarget: draft.weeklyTarget
   };
+  // The profile changed, so any activity generated for the old one is stale.
+  // Clearing it makes the next visit generate a fresh activity for this profile.
+  delete appState.generatedActivity;
   return commitAndEnter();
 }
 
 export function useTestingProfile() {
   appState.profile = structuredClone(DEFAULT_PROFILE);
+  delete appState.generatedActivity;
   return commitAndEnter();
 }
 
@@ -260,6 +283,8 @@ function bindEvents() {
 
   body.addEventListener("click", event => {
     if (event.target.closest("#useTestingProfile")) { useTestingProfile(); return; }
+    const editButton = event.target.closest("[data-edit-step]");
+    if (editButton) { jumpToStep(Number(editButton.dataset.editStep)); return; }
     const addButton = event.target.closest(".chip-add-button");
     if (addButton) { addCustomChoice(addButton.dataset.addField); return; }
     const choice = event.target.closest("[data-choice]");
@@ -279,8 +304,6 @@ function bindEvents() {
     if (event.target.id === "onboardingName") {
       draft.name = event.target.value;
       updateFooter();
-    } else if (event.target.id === "onboardingInfluences") {
-      draft.artisticInfluences = splitList(event.target.value);
     } else if (event.target.id === "onboardingTarget") {
       draft.weeklyTarget = Number(event.target.value);
       $("#onboardingTargetValue").textContent = event.target.value;

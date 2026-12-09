@@ -195,7 +195,7 @@ function buildPrompt(profile, recent) {
     `- Subject: ${pick(SUBJECTS)}`,
     `- Approach: ${pick(APPROACHES)}`,
     `- Format: ${pick(FORMATS)}`,
-    "If part of the combination does not suit the available materials, adapt it — but keep the activity concrete and clearly different."
+    "If part of the combination does not suit the available materials, adapt it, but keep the activity concrete and clearly different."
   );
 
   // Mostly avoid repetition, but now and then deliberately follow up on a past
@@ -209,7 +209,7 @@ function buildPrompt(profile, recent) {
 
   if (recent.length) {
     lines.push(
-      "Do not repeat these recent activities — change the subject, the medium and the starting point from all of them:",
+      "Do not repeat these recent activities. Change the subject, the medium and the starting point from all of them:",
       ...recent.map(item => `- ${item}`)
     );
   }
@@ -218,14 +218,15 @@ function buildPrompt(profile, recent) {
     "Follow these rules:",
     "- Be direct and specific: say plainly what to make, what to do first and how to begin.",
     "- Give concrete, ordered steps that could be followed straight away.",
-    "- Keep the steps direct, but leave the final outcome open to their own choices — offer options for expression, never vague instructions.",
+    "- Keep the steps direct, but leave the final outcome open to their own choices: offer options for expression, never vague instructions.",
     "- Give the activity one clear primary creative goal.",
     "- Do not assume any particular skill level.",
     "- Keep any colour or palette suggestion optional.",
     "- Avoid botanical or flower themes.",
     "Before answering, check the activity: one clear creative goal; only the listed materials; it fits the time available; clear, actionable steps; a useful starting point; room for personal interpretation; and clearly different from the recent activities. Fix anything that fails, then return the activity.",
     "Return a short engaging title, the goal, a one-sentence description, the main medium, a short category label (such as Typography, Painting, Illustration, Collage, Printmaking or Paper craft), the exact materials needed, a realistic duration label and its value in minutes, and 4 to 6 ordered steps.",
-    "Also include a concrete starting point, an optional palette suggestion, optional short guidance when a technique needs explaining, an optional text reference (a technique, artist or resource described in words — never a link) and an optional short encouraging note."
+    "Also include a concrete starting point, an optional palette suggestion, optional short guidance when a technique needs explaining, an optional text reference (a technique, artist or resource described in words, never a link) and an optional short encouraging note.",
+    "Write in plain, warm English. Do not use em dashes in the output."
   );
 
   return lines.join("\n");

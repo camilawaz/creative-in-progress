@@ -14,8 +14,8 @@ export function renderActivity() {
   if (!activity) {
     $("#activityTitle").textContent = "Ready when you are";
     $("#activityDescription").textContent = "Generate a personalised creative activity that fits your materials, goals and available time.";
-    $("#activityDuration").innerHTML = `${icon("clock")} —`;
-    $("#activityMedium").innerHTML = `${icon("palette")} —`;
+    $("#activityDuration").innerHTML = `${icon("clock")} Not set`;
+    $("#activityMedium").innerHTML = `${icon("palette")} Not set`;
     $("#activityCategory").textContent = "AI activity";
     $("#activityGoal").textContent = "Generate a personalised activity to get started.";
     $("#activitySteps").innerHTML = "";
@@ -88,7 +88,7 @@ function setGenerating(isGenerating) {
 function recentActivitySummaries() {
   const fromJournal = [...appState.completed]
     .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
-    .map(item => [item.title, item.medium, item.goal].filter(Boolean).join(" — "));
+    .map(item => [item.title, item.medium, item.goal].filter(Boolean).join(", "));
   const combined = [...(appState.recentActivities || []), ...fromJournal].filter(Boolean);
   return combined.filter((item, index) => combined.indexOf(item) === index).slice(0, 8);
 }
@@ -113,7 +113,7 @@ export async function generateActivity() {
     if (!activity) throw new Error("The generator returned an activity we could not read.");
 
     appState.generatedActivity = activity;
-    const summary = [activity.title, activity.medium, activity.goal].filter(Boolean).join(" — ");
+    const summary = [activity.title, activity.medium, activity.goal].filter(Boolean).join(", ");
     appState.recentActivities = [summary, ...(appState.recentActivities || [])].slice(0, 6);
     await writeSavedState();
     renderActivity();

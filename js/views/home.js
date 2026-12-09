@@ -25,38 +25,38 @@ function renderWeek() {
 // per week so the wording rotates over time but stays stable while you're using it.
 const STREAK_MESSAGES = {
   none: [
-    "No streak yet — one session today gets it started.",
+    "No streak yet. One session today gets it started.",
     "Your first mark is still to come. Make something small today.",
-    "Nothing logged yet — today is a good day to begin.",
+    "Nothing logged yet. Today is a good day to begin.",
     "A quiet week so far. One creative session changes that."
   ],
   paused: [
     "Your streak has paused. Create something today to start a new one.",
     "The streak took a break. Pick it back up whenever you're ready.",
-    "No streak right now — today could be day one again.",
+    "No streak right now. Today could be day one again.",
     "Ready to start again? One session today is all it takes."
   ],
   day1: [
-    "Day one. Showing up is the hardest part — well done.",
+    "Day one. Showing up is the hardest part, so well done.",
     "One day in. A lovely place to begin.",
     "Day one done. See you tomorrow.",
-    "You started — that's the whole trick."
+    "You started. That's the whole trick."
   ],
   building: [
     streak => `${streak} days in a row. A rhythm is forming.`,
-    streak => `${streak} in a row — the momentum is building.`,
+    streak => `${streak} in a row. The momentum is building.`,
     streak => `${streak} days running. Nicely done.`,
     streak => `${streak} days straight. Keep it rolling.`
   ],
   rolling: [
     streak => `${streak} days in a row. You're on a roll.`,
-    streak => `${streak} days straight — that's real consistency.`,
+    streak => `${streak} days straight. That's real consistency.`,
     streak => `${streak} days running. Really solid.`,
     streak => `${streak} in a row and counting.`
   ],
   strong: [
     streak => `${streak} days in a row.`,
-    streak => `${streak} days straight — an impressive run.`,
+    streak => `${streak} days straight. An impressive run.`,
     streak => `${streak} days in a row and still going.`,
     streak => `${streak} days running. What a run.`
   ]
