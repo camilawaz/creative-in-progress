@@ -582,15 +582,17 @@ body.loader-active { overflow: hidden; }
 }
 
 
-/* Activity page: make the abstract artwork part of the page canvas. */
+/* Activity page: keep the decorative composition inside the canvas. */
+html, body { max-width: 100%; overflow-x: clip; }
 #activityView {
   position: relative;
   isolation: isolate;
+  overflow: clip;
   background:
-    radial-gradient(ellipse 190px 190px at 2% 12%, rgba(32, 78, 219, .12) 0 62%, transparent 63%),
-    radial-gradient(ellipse 150px 180px at 96% 26%, rgba(255, 190, 25, .17) 0 62%, transparent 63%),
-    radial-gradient(ellipse 130px 130px at 7% 76%, rgba(236, 53, 144, .12) 0 62%, transparent 63%),
-    radial-gradient(ellipse 190px 150px at 96% 88%, rgba(206, 232, 17, .15) 0 62%, transparent 63%);
+    radial-gradient(ellipse 180px 180px at 13% 17%, rgba(32, 78, 219, .10) 0 62%, transparent 63%),
+    radial-gradient(ellipse 150px 170px at 86% 28%, rgba(255, 190, 25, .14) 0 62%, transparent 63%),
+    radial-gradient(ellipse 120px 120px at 15% 78%, rgba(236, 53, 144, .10) 0 62%, transparent 63%),
+    radial-gradient(ellipse 170px 140px at 88% 86%, rgba(206, 232, 17, .12) 0 62%, transparent 63%);
   background-repeat: no-repeat;
 }
 #activityView::before {
@@ -598,11 +600,11 @@ body.loader-active { overflow: hidden; }
   position: absolute;
   z-index: -1;
   pointer-events: none;
-  width: clamp(180px, 28vw, 340px);
+  width: clamp(180px, 24vw, 300px);
   aspect-ratio: 1;
-  right: -5%;
-  top: 10%;
-  border: clamp(18px, 2.8vw, 30px) solid rgba(32, 78, 219, .14);
+  right: 3%;
+  top: 9%;
+  border: clamp(18px, 2.4vw, 28px) solid rgba(32, 78, 219, .12);
   border-radius: 50%;
   transform: rotate(-12deg);
 }
@@ -611,16 +613,19 @@ body.loader-active { overflow: hidden; }
   position: absolute;
   z-index: -1;
   pointer-events: none;
-  width: clamp(100px, 16vw, 190px);
+  width: clamp(100px, 14vw, 170px);
   aspect-ratio: 1;
-  left: -3%;
-  bottom: 9%;
+  left: 3%;
+  bottom: 8%;
   border-radius: 38% 62% 55% 45%;
-  background: rgba(236, 53, 144, .10);
+  background: rgba(236, 53, 144, .09);
   transform: rotate(22deg);
 }
 #activityView .activity-layout { position: relative; }
 #activityView .activity-layout > div:first-child { min-width: 0; }
+.activity-empty-state { margin-top: 8px; }
+.activity-empty-state[hidden] { display: none; }
+#activityContent[hidden] { display: none; }
 .materials-panel {
   margin: 22px 0 28px;
   padding: 20px 22px;
@@ -648,32 +653,12 @@ body.loader-active { overflow: hidden; }
 .activity-aside .subtle { line-height: 1.5; }
 @media (max-width: 760px) {
   #activityView {
-    background-size: 145px 145px, 130px 150px, 100px 100px, 150px 120px;
-    background-position: -48px 80px, calc(100% + 45px) 310px, -38px 72%, calc(100% + 48px) 90%;
+    background-size: 130px 130px, 115px 130px, 90px 90px, 130px 110px;
+    background-position: 8% 80px, 92% 310px, 8% 72%, 92% 90%;
   }
-  #activityView::before { right: -19%; top: 16%; opacity: .8; }
-  #activityView::after { left: -12%; bottom: 12%; }
+  #activityView::before { right: 2%; top: 16%; width: 180px; }
+  #activityView::after { left: 3%; bottom: 12%; }
   .activity-aside { position: static; grid-row: auto; margin: 8px 0 20px; }
   .materials-panel { margin: 20px 0 26px; padding: 17px; }
   .materials-panel .material-list .tag { font-size: 13px; }
-  .app-shell { padding-bottom: 174px; }
-  .bottom-nav {
-    bottom: calc(78px + env(safe-area-inset-bottom));
-    left: 50%; right: auto; transform: translateX(-50%);
-    width: min(440px, calc(100% - 24px));
-    border: 1px solid var(--line); border-radius: 22px;
-    box-shadow: 0 8px 28px rgba(0,0,0,.10);
-  }
-  .onboarding {
-    padding-bottom: calc(104px + env(safe-area-inset-bottom));
-  }
-  .onboarding-footer {
-    position: sticky;
-    bottom: calc(78px + env(safe-area-inset-bottom));
-    z-index: 5;
-    background: var(--paper);
-    padding: 16px 0 12px;
-    margin-top: 20px;
-    box-shadow: 0 -12px 24px rgba(247,247,247,.94);
-  }
 }
