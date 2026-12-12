@@ -2,7 +2,7 @@
 
 Uma app que transforma o desejo de criar numa prática mais regular. A partir dos interesses, materiais disponíveis e tempo de cada pessoa, a IA propõe atividades criativas personalizadas, que podem ser documentadas num diário pessoal.
 
-**Ver online:** <https://creative-in-progress.netlify.app/>
+- **Ver online:** <https://creative-in-progress.netlify.app/>
 - **Motion da app:** <https://creative-in-progress.netlify.app/motion/>
 
 ## O problema
