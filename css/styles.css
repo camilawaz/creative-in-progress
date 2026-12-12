@@ -652,6 +652,16 @@ html, body { max-width: 100%; overflow-x: clip; }
 .activity-aside .eyebrow { display: block; margin-bottom: 8px; }
 .activity-aside .subtle { line-height: 1.5; }
 @media (max-width: 760px) {
+  /* Keep the testing regenerate action in normal document flow on mobile. */
+  .regenerate-button {
+    position: static;
+    display: flex;
+    width: fit-content;
+    max-width: calc(100% - 32px);
+    justify-content: center;
+    margin: 24px auto 112px;
+    box-shadow: 0 8px 22px rgba(0,0,0,.14);
+  }
   #activityView {
     background-size: 130px 130px, 115px 130px, 90px 90px, 130px 110px;
     background-position: 8% 80px, 92% 310px, 8% 72%, 92% 90%;
