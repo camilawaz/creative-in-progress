@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "demo-a03",
+      "activityId": "a03",
+      "title": "One letter, many personalities",
+      "goal": "Explore how changing the structure of a letter changes its personality.",
+      "description": "Treat a letter as an illustration and explore how its structure can change its personality.",
+      "medium": "Posca pens or brush pens",
+      "category": "Typography",
+      "duration": "20 min",
+      "minutes": 20,
+      "materials": [
+        "Posca / acrylic markers",
+        "Brush pens",
+        "Paper"
+      ],
+      "steps": [
+        "Pick one letter. A, G, R, S and M are good starting points.",
+        "Draw it five different ways.",
+        "Experiment with proportions, thickness, curves, angles and decorative details.",
+        "Choose one version and enlarge it.",
+        "Add a contrasting background or a few simple graphic elements."
+      ],
+      "startingPoint": "Try making one version very geometric, another rounded and another exaggerated or playful.",
+      "note": "Think of the letter as an illustration, not just something you write.",
+      "image": "a03-one-letter-many-personalities.svg",
+      "reflection": "I chose the letter A and was surprised by how many different personalities it can have. Changing the shape, weight and style made it feel completely different each time. It was a good reminder that small details can change the character of a letter."
+    },
+    {
+      "id": "demo-a07",
+      "activityId": "a07",
+      "title": "Make the letters dance",
+      "goal": "Explore rhythm and movement in lettering.",
+      "description": "Give a short word a sense of movement by changing the scale, shape and baseline of its letters.",
+      "medium": "Brush pen",
+      "category": "Lettering exercise",
+      "duration": "15–20 min",
+      "minutes": 20,
+      "materials": [
+        "Brush pens",
+        "Paper"
+      ],
+      "steps": [
+        "Choose a short word: Hello, Magic, Happy, Move or Again.",
+        "Write it in your usual handwriting.",
+        "Rewrite it with exaggerated letter heights and sizes.",
+        "Experiment with letters that stretch, overlap or connect.",
+        "Try one final version with a more expressive baseline."
+      ],
+      "startingPoint": "Imagine the letters are moving. Some might bounce, lean, stretch or appear to float.",
+      "note": "The goal is to experiment with letter structure, not produce perfect calligraphy.",
+      "image": "a07-make-the-letters-dance.svg",
+      "reflection": "I focused on making the word feel like it was moving. Playing with curves, connections and the size of the letters gave it more rhythm and energy. I enjoyed letting go of perfection and seeing how the lettering flowed."
+    },
+    {
+      "id": "demo-a08",
+      "activityId": "a08",
+      "title": "A pattern made from one shape",
+      "goal": "Explore repetition, rhythm and variation using a single basic shape.",
+      "description": "Fill a page with one repeating shape and notice how small changes affect the overall pattern.",
+      "medium": "Black pen or Posca",
+      "category": "Mindfulness drawing",
+      "duration": "15–20 min",
+      "minutes": 20,
+      "materials": [
+        "Black pen or Posca",
+        "Paper"
+      ],
+      "steps": [
+        "Choose a simple shape: circle, square, arch, triangle or wavy line.",
+        "Fill a page by repeating that shape.",
+        "Change its size, direction and spacing as you go.",
+        "Introduce small variations, such as filling some shapes with dots or lines.",
+        "Notice how the overall pattern changes."
+      ],
+      "startingPoint": "Try keeping the shapes close together in one area and spreading them out in another.",
+      "note": "This is an open-ended drawing exercise. There is no final composition you need to reach.",
+      "image": "a08-pattern-from-one-shape.svg",
+      "reflection": "I started with one simple shape and built a pattern by repeating and rotating it. It was interesting to see how much variety came from such a small starting point. The process felt calming and helped me get into a creative flow."
+    }
+  ]
+}

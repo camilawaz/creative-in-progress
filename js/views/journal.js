@@ -7,7 +7,7 @@ export function journalItemHTML(entry) {
   const imageUrl = entry.image ? URL.createObjectURL(entry.image) : "";
   // Each generated object URL is revoked on the next render.
   return `<article class="journal-item" data-entry-id="${escapeHTML(entry.id)}">
-    <div class="journal-thumb">${imageUrl ? `<img src="${imageUrl}" alt="">` : `<span class="thumb-placeholder">${icon("image")}</span>`}</div>
+    <button class="journal-thumb journal-thumb-button" type="button" data-expand-image="${escapeHTML(entry.id)}" aria-label="Expand image">${imageUrl ? `<img src="${imageUrl}" alt="">` : `<span class="thumb-placeholder">${icon("image")}</span>`}</button>
     <div>
       <h3>${escapeHTML(entry.title)}</h3>
       <p>${escapeHTML(entry.reflection || "A creative session documented.")}</p>
@@ -20,9 +20,12 @@ export function journalItemHTML(entry) {
 export function bindJournalItemActions(container) {
   container.querySelectorAll("[data-entry-id]").forEach(item => {
     item.addEventListener("click", event => {
-      if (event.target.closest("[data-favourite]")) return;
+      if (event.target.closest("[data-favourite], [data-expand-image]")) return;
       openEntry(item.dataset.entryId);
     });
+  });
+  container.querySelectorAll("[data-expand-image]").forEach(button => {
+    button.addEventListener("click", event => { event.stopPropagation(); openImageLightbox(button.dataset.expandImage); });
   });
   container.querySelectorAll("[data-favourite]").forEach(button => {
     button.addEventListener("click", async event => {
@@ -68,6 +71,7 @@ export async function openEntry(entryId) {
   uiState.activeEntryId = entryId;
   $("#detailTitle").textContent = entry.title;
   $("#detailDate").textContent = `Completed ${formatDate(entry.date)}`;
+  $("#detailEyebrow").textContent = "Completed activity";
   $("#detailReflection").textContent = entry.reflection || "No reflection was added.";
   $("#detailGoal").textContent = entry.goal;
   $("#detailSteps").innerHTML = (entry.steps || []).map(step => `<li>${escapeHTML(step)}</li>`).join("");
@@ -75,12 +79,31 @@ export async function openEntry(entryId) {
     if (uiState.currentImageUrl) URL.revokeObjectURL(uiState.currentImageUrl);
     uiState.currentImageUrl = URL.createObjectURL(entry.image);
     $("#detailImage").src = uiState.currentImageUrl;
+    $("#detailImage").alt = "Submitted artwork";
     $("#detailImage").classList.remove("hidden");
+    $("#detailImage").onclick = () => openImageLightbox(entryId);
   } else {
     $("#detailImage").classList.add("hidden");
+    $("#detailImage").onclick = null;
   }
   $$(".view").forEach(section => section.classList.remove("active"));
   $("#detailView").classList.add("active");
   $$(".nav-button").forEach(button => button.classList.toggle("active", button.dataset.view === "journal"));
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+export function openImageLightbox(entryId) {
+  const entry = appState.completed.find(item => item.id === entryId);
+  if (!entry || !entry.image) return;
+  const dialog = $("#imageLightbox"); const image = $("#imageLightboxContent");
+  if (uiState.lightboxImageUrl) URL.revokeObjectURL(uiState.lightboxImageUrl);
+  uiState.lightboxImageUrl = URL.createObjectURL(entry.image); image.src = uiState.lightboxImageUrl; image.alt = entry.title || "Journal artwork";
+  if (!dialog.open) dialog.showModal();
+}
+
+export function bindImageLightbox() {
+  const dialog = $("#imageLightbox");
+  $("#closeImageLightbox")?.addEventListener("click", () => dialog.close());
+  dialog?.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+  dialog?.addEventListener("close", () => { $("#imageLightboxContent").removeAttribute("src"); if (uiState.lightboxImageUrl) URL.revokeObjectURL(uiState.lightboxImageUrl); uiState.lightboxImageUrl = null; });
 }

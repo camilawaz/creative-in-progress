@@ -233,6 +233,7 @@ async function commitAndEnter() {
   navigate("home");
   try {
     await writeSavedState();
+    if (appState.testingProfile) window.dispatchEvent(new Event("testing-profile-ready"));
     showToast("Your creative profile is ready.");
   } catch (error) {
     console.error(error);
@@ -241,6 +242,9 @@ async function commitAndEnter() {
 }
 
 function finishOnboarding() {
+  appState.testingProfile = false;
+  appState.completed = appState.completed.filter(entry => !entry.isDemo);
+  appState.favourites = appState.favourites.filter(id => !String(id).startsWith("demo-"));
   appState.profile = {
     ...appState.profile,
     name: draft.name.trim(),
@@ -260,6 +264,7 @@ function finishOnboarding() {
 }
 
 export function useTestingProfile() {
+  appState.testingProfile = true;
   appState.profile = structuredClone(DEFAULT_PROFILE);
   delete appState.generatedActivity;
   return commitAndEnter();

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1122 1402">
+<rect width="1122" height="1402" fill="#f7f0e3"/>
+<g opacity=".18" stroke="#b9a98e" stroke-width="2" fill="none"><path d="M0 70H1122M0 140H1122M0 210H1122M0 280H1122M0 350H1122M0 420H1122M0 490H1122M0 560H1122M0 630H1122M0 700H1122M0 770H1122M0 840H1122M0 910H1122M0 980H1122M0 1050H1122M0 1120H1122M0 1190H1122M0 1260H1122M0 1330H1122"/></g>
+<g font-family="Georgia,serif" font-weight="900">
+<text x="90" y="410" font-size="390" fill="#111" stroke="#111" stroke-width="18" transform="translate(18 22)">A</text><text x="90" y="410" font-size="390" fill="#ff5b12">A</text>
+<text x="510" y="410" font-size="350" font-style="italic" fill="none" stroke="#111" stroke-width="12">A</text>
+<text x="780" y="410" font-size="390" fill="#ed4c93">A</text>
+<text x="80" y="830" font-size="350" fill="#214d9b" stroke="#214d9b" stroke-width="8" paint-order="stroke">A</text>
+<text x="470" y="830" font-size="350" fill="#7b54c8">A</text>
+<text x="800" y="830" font-size="350" fill="#f5b52b">A</text>
+<text x="110" y="1260" font-size="350" fill="none" stroke="#151515" stroke-width="18">A</text>
+<text x="500" y="1260" font-size="350" fill="#f15a24" font-style="italic">A</text>
+<text x="850" y="1260" font-size="350" fill="#111" stroke="#111" stroke-width="5">A</text>
+</g>
+<g fill="none" stroke="#e9a900" stroke-width="15" stroke-linecap="round"><path d="M45 75l40 40m-10-85 20 50m45-60-8 52"/><path d="M930 1320q70 40 130 0"/></g>
+<g fill="#244b2c"><path d="M70 600q65-130 110-70q-70 20-110 70m40-10q80-130 125-65q-80 20-125 65m-5 25q-25-100-75-80q30 35 75 80"/></g>
+</svg>

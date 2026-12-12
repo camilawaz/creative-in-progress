@@ -8,6 +8,7 @@ export const appState = {
   completed: [],
   favourites: [],
   recentActivities: [],
+  testingProfile: false,
   activeView: "home"
 };
 
@@ -29,6 +30,7 @@ export function resetAppState() {
     completed: [],
     favourites: [],
     recentActivities: [],
+    testingProfile: false,
     activeView: "home"
   });
 }

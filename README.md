@@ -57,3 +57,9 @@ A aplicação inclui um perfil de teste e atalhos para facilitar a validação d
 ## Autor
 
 Criado por [Camila Waz](https://github.com/camilawaz), Senior Product Designer.
+
+
+
+## Demo Journal content
+
+The testing profile includes three static demo Journal entries based on the archived activities. Their artwork and reflections are committed under `assets/demo-journal/`. The frontend loads these files and assigns the entries to the previous three local calendar days whenever the testing profile is loaded. It refreshes only the three demo records, preserving other Journal entries and favourites. No AI generation or Gemini API request is made for demo Journal entries at runtime.
