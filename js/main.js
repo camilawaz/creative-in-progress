@@ -12,7 +12,8 @@ import { openOnboarding, useTestingProfile } from "./views/onboarding.js";
 import { DEFAULT_PROFILE } from "./config.js";
 import { seedTestingJournal } from "./views/seeded-journal.js";
 
-function bindEvents() {\n  bindImageLightbox();
+function bindEvents() {
+  bindImageLightbox();
   $$("[data-view]").forEach(button => {
     button.addEventListener("click", () => {
       const view = button.dataset.view;
