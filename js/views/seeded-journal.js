@@ -41,16 +41,15 @@ const SEEDED_ACTIVITIES = [
 ];
 
 let isSeeding = false;
-function dateForDaysAgo(daysAgo) {
-  const date = new Date();
+function dateForDaysAgo(daysAgo, anchorDate) {
+  const date = new Date(anchorDate + "T12:00:00");
   date.setDate(date.getDate() - daysAgo);
-  date.setHours(12, 0, 0, 0);
   return date;
 }
 
 
-async function createEntry(activity) {
-  const date = dateForDaysAgo(activity.daysAgo);
+async function createEntry(activity, anchorDate) {
+  const date = dateForDaysAgo(activity.daysAgo, anchorDate);
   const response = await fetch(SEED_ENDPOINT, {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ activityId: activity.id })
@@ -93,10 +92,15 @@ export async function seedTestingJournal({ silent = false } = {}) {
   isSeeding = true;
   if (button) button.disabled = true;
   try {
+    if (!appState.demoJournalSeedAnchor) {
+      appState.demoJournalSeedAnchor = localDateKey(new Date());
+      await writeSavedState();
+    }
+    const anchorDate = appState.demoJournalSeedAnchor;
     for (let index = 0; index < pending.length; index++) {
       const activity = pending[index];
       if (status) status.textContent = "Generating " + (index + 1) + " of " + pending.length + ": " + activity.title + "...";
-      const entry = await createEntry(activity);
+      const entry = await createEntry(activity, anchorDate);
       appState.completed.push(entry);
       await writeSavedState();
       renderJournal();

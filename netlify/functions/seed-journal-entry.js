@@ -1,7 +1,7 @@
 // Netlify Function: generates one AI image and reflection for a seeded demo entry.
 // Only archived seeded activities are accepted. GEMINI_API_KEY remains server-side.
 
-const IMAGE_MODEL = "gemini-3.1-flash-lite-image";
+const IMAGE_MODEL = "gemini-2.5-flash-image";
 const TEXT_MODEL = "gemini-3.5-flash-lite";
 const IMAGE_URL = `https://generativelanguage.googleapis.com/v1beta/models/${IMAGE_MODEL}:generateContent`;
 const TEXT_URL = `https://generativelanguage.googleapis.com/v1beta/models/${TEXT_MODEL}:generateContent`;
@@ -47,7 +47,7 @@ async function generateImage(apiKey, activity) {
     body: JSON.stringify({
       contents: [{ role: "user", parts: [{ text: activity.visualPrompt }] }],
       generationConfig: {
-        responseModalities: ["IMAGE"],
+        responseModalities: ["TEXT", "IMAGE"],
         imageConfig: { aspectRatio: "4:5", imageSize: "1K" }
       }
     })
