@@ -26,12 +26,11 @@ function bindEvents() {
     });
   });
 
-  $("#startToday").addEventListener("click", async () => {
+  $("#startToday").addEventListener("click", () => {
     renderActivity();
     navigate("activity");
-    // Generate today's activity on first visit; otherwise show the saved one.
-    if (!appState.generatedActivity) await generateActivity();
   });
+  $("#viewTodaysActivity").addEventListener("click", generateActivity);
 
   $("#startSubmission").addEventListener("click", () => {
     $("#submissionPanel").classList.remove("hidden");
