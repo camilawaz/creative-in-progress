@@ -1,120 +1,83 @@
-// Generates three clearly labelled demo Journal entries for the testing profile.
-import { $, showToast, localDateKey } from "../utils.js";
+// Loads static demo Journal content for the testing profile.
+// Artwork and reflections are committed assets. This module never calls an AI API.
+import { $, localDateKey, showToast } from "../utils.js";
 import { appState } from "../state.js";
 import { writeSavedState } from "../storage.js";
 import { renderJournal, renderRecentWork } from "./journal.js";
 import { renderHome } from "./home.js";
 
-const SEED_ENDPOINT = "/.netlify/functions/seed-journal-entry";
+const CONTENT_URL = "../assets/demo-journal/journal-entries.json";
 
-const SEEDED_ACTIVITIES = [
-  {
-    id: "a03", title: "One letter, many personalities",
-    goal: "Explore how changing the structure of a letter changes its personality.",
-    description: "Treat a letter as an illustration and explore how its structure can change its personality.",
-    medium: "Posca pens or brush pens", category: "Typography", duration: "20 min", minutes: 20,
-    materials: ["Posca / acrylic markers", "Brush pens", "Paper"],
-    steps: ["Pick one letter. A, G, R, S and M are good starting points.", "Draw it five different ways.", "Experiment with proportions, thickness, curves, angles and decorative details.", "Choose one version and enlarge it.", "Add a contrasting background or a few simple graphic elements."],
-    startingPoint: "Try making one version very geometric, another rounded and another exaggerated or playful.",
-    note: "Think of the letter as an illustration, not just something you write.", daysAgo: 3
-  },
-  {
-    id: "a07", title: "Make the letters dance",
-    goal: "Explore rhythm and movement in lettering.",
-    description: "Give a short word a sense of movement by changing the scale, shape and baseline of its letters.",
-    medium: "Brush pen", category: "Lettering exercise", duration: "15–20 min", minutes: 20,
-    materials: ["Brush pens", "Paper"],
-    steps: ["Choose a short word: Hello, Magic, Happy, Move or Again.", "Write it in your usual handwriting.", "Rewrite it with exaggerated letter heights and sizes.", "Experiment with letters that stretch, overlap or connect.", "Try one final version with a more expressive baseline."],
-    startingPoint: "Imagine the letters are moving. Some might bounce, lean, stretch or appear to float.",
-    note: "The goal is to experiment with letter structure, not produce perfect calligraphy.", daysAgo: 2
-  },
-  {
-    id: "a08", title: "A pattern made from one shape",
-    goal: "Explore repetition, rhythm and variation using a single basic shape.",
-    description: "Fill a page with one repeating shape and notice how small changes affect the overall pattern.",
-    medium: "Black pen or Posca", category: "Mindfulness drawing", duration: "15–20 min", minutes: 20,
-    materials: ["Black pen or Posca", "Paper"],
-    steps: ["Choose a simple shape: circle, square, arch, triangle or wavy line.", "Fill a page by repeating that shape.", "Change its size, direction and spacing as you go.", "Introduce small variations, such as filling some shapes with dots or lines.", "Notice how the overall pattern changes."],
-    startingPoint: "Try keeping the shapes close together in one area and spreading them out in another.",
-    note: "This is an open-ended drawing exercise. There is no final composition you need to reach.", daysAgo: 1
-  }
-];
-
-let isSeeding = false;
-function dateForDaysAgo(daysAgo, anchorDate) {
-  const date = new Date(anchorDate + "T12:00:00");
+function dateForOffset(daysAgo) {
+  const date = new Date();
+  date.setHours(12, 0, 0, 0);
   date.setDate(date.getDate() - daysAgo);
   return date;
 }
 
-
-async function createEntry(activity, anchorDate) {
-  const date = dateForDaysAgo(activity.daysAgo, anchorDate);
-  const response = await fetch(SEED_ENDPOINT, {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ activityId: activity.id })
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data?.error || "Could not generate " + activity.title + ".");
-  if (!data.reflection) throw new Error("The generated Journal entry did not include a reflection.");
-
-  const imageData = data.image?.data ? data.image : null;
-  if (!imageData?.data) throw new Error("The generated Journal entry did not include an image.");
-
-  const binary = atob(imageData.data);
-  const bytes = new Uint8Array(binary.length);
-  for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
+async function loadEntry(content, daysAgo) {
+  const date = dateForOffset(daysAgo);
+  const imageResponse = await fetch(new URL(content.image, CONTENT_URL));
+  if (!imageResponse.ok) throw new Error("Could not load demo artwork: " + content.image);
+  const image = await imageResponse.blob();
 
   return {
-    id: "demo-" + activity.id, activityId: activity.id, title: activity.title,
-    goal: activity.goal, description: activity.description, medium: activity.medium,
-    category: activity.category, duration: activity.duration, minutes: activity.minutes,
-    materials: activity.materials, steps: activity.steps, startingPoint: activity.startingPoint,
-    note: activity.note, date: localDateKey(date), createdAt: date.getTime(),
-    reflection: data.reflection, image: new Blob([bytes], { type: imageData.mimeType || "image/png" }),
-    favourite: false, isDemo: true, source: "ai-demo"
+    id: content.id,
+    activityId: content.activityId,
+    title: content.title,
+    goal: content.goal,
+    description: content.description,
+    medium: content.medium,
+    category: content.category,
+    duration: content.duration,
+    minutes: content.durationMinutes,
+    materials: content.materials,
+    steps: content.steps,
+    startingPoint: content.startingPoint,
+    note: content.note,
+    date: localDateKey(date),
+    createdAt: date.getTime(),
+    reflection: content.reflection,
+    image,
+    favourite: false,
+    isDemo: true,
+    source: "static-demo"
   };
 }
 
 export async function seedTestingJournal({ silent = false } = {}) {
-  if (!appState.testingProfile || isSeeding) return;
-  const pending = SEEDED_ACTIVITIES.filter(activity =>
-    !appState.completed.some(entry => entry.id === "demo-" + activity.id)
-  );
-  const button = $("#seedJournal");
-  const status = $("#seedJournalStatus");
-  if (!pending.length) {
-    if (status) status.textContent = "Your three AI-generated demo entries are already in the Journal.";
-    if (!silent) showToast("The demo Journal already has all three entries.");
-    return;
-  }
+  if (!appState.testingProfile) return;
 
-  isSeeding = true;
-  if (button) button.disabled = true;
   try {
-    if (!appState.demoJournalSeedAnchor) {
-      appState.demoJournalSeedAnchor = localDateKey(new Date());
-      await writeSavedState();
+    const response = await fetch(CONTENT_URL);
+    if (!response.ok) throw new Error("Could not load the demo Journal content.");
+    const data = await response.json();
+
+    // Refresh only these three demo records. Other Journal entries and
+    // favourite state are left untouched. Dates move with the local calendar.
+    for (let index = 0; index < data.entries.length; index++) {
+      const content = data.entries[index];
+      const entry = await loadEntry(content, index + 3);
+      const existingIndex = appState.completed.findIndex(item => item.id === entry.id);
+      if (existingIndex === -1) {
+        appState.completed.push(entry);
+      } else {
+        entry.favourite = appState.completed[existingIndex].favourite || false;
+        appState.completed[existingIndex] = entry;
+      }
     }
-    const anchorDate = appState.demoJournalSeedAnchor;
-    for (let index = 0; index < pending.length; index++) {
-      const activity = pending[index];
-      if (status) status.textContent = "Generating " + (index + 1) + " of " + pending.length + ": " + activity.title + "...";
-      const entry = await createEntry(activity, anchorDate);
-      appState.completed.push(entry);
-      await writeSavedState();
-      renderJournal();
-      renderRecentWork();
-      renderHome();
-    }
-    if (status) status.textContent = "Three AI-generated demo entries have been added to your Journal.";
-    if (!silent) showToast("Demo Journal entries generated.");
+
+    await writeSavedState();
+    renderJournal();
+    renderRecentWork();
+    renderHome();
+
+    const status = $("#seedJournalStatus");
+    if (status) status.textContent = "Three static demo entries are included in the testing profile. Their dates update automatically.";
   } catch (error) {
-    console.error(error);
-    if (status) status.textContent = error?.message || "Could not generate the demo Journal. Try again.";
-    showToast(error?.message || "Could not generate the demo Journal. Try again.");
-  } finally {
-    isSeeding = false;
-    if (button) button.disabled = false;
+    console.error("Could not load static demo Journal content:", error);
+    const status = $("#seedJournalStatus");
+    if (status) status.textContent = "Demo Journal content could not be loaded. Check the static assets.";
+    if (!silent) showToast("Could not load the demo Journal content.");
   }
 }
