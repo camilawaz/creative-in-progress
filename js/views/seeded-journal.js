@@ -48,19 +48,6 @@ function dateForDaysAgo(daysAgo) {
   return date;
 }
 
-async function pollForImage(interactionId) {
-  const maxAttempts = 45;
-  for (let attempt = 0; attempt < maxAttempts; attempt++) {
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    const response = await fetch(SEED_ENDPOINT + "?interactionId=" + encodeURIComponent(interactionId));
-    const data = await response.json().catch(() => ({}));
-    if (response.status === 202) continue;
-    if (!response.ok) throw new Error(data?.error || "Could not retrieve the generated image.");
-    if (data.image?.data) return data.image;
-    throw new Error("Gemini finished without returning an image.");
-  }
-  throw new Error("Image generation is taking longer than expected. Please try again.");
-}
 
 async function createEntry(activity) {
   const date = dateForDaysAgo(activity.daysAgo);
@@ -72,7 +59,7 @@ async function createEntry(activity) {
   if (!response.ok) throw new Error(data?.error || "Could not generate " + activity.title + ".");
   if (!data.reflection) throw new Error("The generated Journal entry did not include a reflection.");
 
-  const imageData = data.image?.data ? data.image : data.interactionId ? await pollForImage(data.interactionId) : null;
+  const imageData = data.image?.data ? data.image : null;
   if (!imageData?.data) throw new Error("The generated Journal entry did not include an image.");
 
   const binary = atob(imageData.data);

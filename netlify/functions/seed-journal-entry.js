@@ -1,9 +1,9 @@
 // Netlify Function: generates one AI image and reflection for a seeded demo entry.
 // Only archived seeded activities are accepted. GEMINI_API_KEY remains server-side.
 
-const IMAGE_MODEL = "gemini-3.1-flash-image";
+const IMAGE_MODEL = "gemini-3.1-flash-lite-image";
 const TEXT_MODEL = "gemini-3.5-flash-lite";
-const INTERACTIONS_URL = "https://generativelanguage.googleapis.com/v1beta/interactions";
+const IMAGE_URL = `https://generativelanguage.googleapis.com/v1beta/models/${IMAGE_MODEL}:generateContent`;
 const TEXT_URL = `https://generativelanguage.googleapis.com/v1beta/models/${TEXT_MODEL}:generateContent`;
 
 const ACTIVITIES = {
@@ -32,36 +32,31 @@ function json(statusCode, body) {
 }
 
 function extractImage(data) {
-  if (data?.output_image?.data) {
-    return { data: data.output_image.data, mimeType: data.output_image.mime_type || "image/png" };
-  }
-  for (const step of data?.steps || []) {
-    if (step.type !== "model_output") continue;
-    for (const part of step.content || []) {
-      if (part.type === "image" && part.data) return { data: part.data, mimeType: part.mime_type || "image/png" };
-    }
+  const parts = data?.candidates?.[0]?.content?.parts || [];
+  for (const part of parts) {
+    const inline = part.inlineData || part.inline_data;
+    if (inline?.data) return { data: inline.data, mimeType: inline.mimeType || inline.mime_type || "image/png" };
   }
   return null;
 }
 
-async function startImage(apiKey, activity) {
-  const response = await fetch(INTERACTIONS_URL, {
+async function generateImage(apiKey, activity) {
+  const response = await fetch(IMAGE_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
     body: JSON.stringify({
-      model: IMAGE_MODEL,
-      input: [{ type: "text", text: activity.visualPrompt }],
-      response_format: { type: "image", mime_type: "image/png", aspect_ratio: "4:5", image_size: "1K" },
-      background: true,
-      store: true
+      contents: [{ role: "user", parts: [{ text: activity.visualPrompt }] }],
+      generationConfig: {
+        responseModalities: ["IMAGE"],
+        imageConfig: { aspectRatio: "4:5", imageSize: "1K" }
+      }
     })
   });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data?.error?.message || data?.message || `Gemini image generation failed (status ${response.status}).`);
+  if (!response.ok) throw new Error(data?.error?.message || `Gemini image generation failed (status ${response.status}).`);
   const image = extractImage(data);
-  if (image) return { image };
-  if (!data.id) throw new Error("Gemini did not return an image job identifier.");
-  return { jobId: data.id, status: data.status || "queued" };
+  if (!image) throw new Error("Gemini did not return an image for this demo activity.");
+  return image;
 }
 
 async function generateReflection(apiKey, activity) {
@@ -91,34 +86,10 @@ async function generateReflection(apiKey, activity) {
   return reflection;
 }
 
-async function pollImage(apiKey, interactionId) {
-  const response = await fetch(INTERACTIONS_URL + "/" + encodeURIComponent(interactionId), {
-    headers: { "x-goog-api-key": apiKey }
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data?.error?.message || data?.message || `Could not check the Gemini image job (status ${response.status}).`);
-  if (data.status === "failed" || data.status === "cancelled") throw new Error(data.error?.message || "Gemini image generation did not complete.");
-  const image = extractImage(data);
-  if (image) return json(200, { status: "completed", image });
-  if (data.status === "completed") return json(502, { error: "Gemini completed the image job without returning an image." });
-  return json(202, { status: data.status || "in_progress" });
-}
-
 exports.handler = async (event) => {
+  if (event.httpMethod !== "POST") return json(405, { error: "Method not allowed. Use POST." });
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return json(500, { error: "Server is missing the GEMINI_API_KEY environment variable." });
-
-  if (event.httpMethod === "GET") {
-    const interactionId = event.queryStringParameters?.interactionId;
-    if (!interactionId || interactionId.length > 200) return json(400, { error: "Provide a valid interactionId." });
-    try { return await pollImage(apiKey, interactionId); }
-    catch (error) {
-      console.error("Demo Journal image polling failed:", error);
-      return json(502, { error: error?.message || "Could not check image generation." });
-    }
-  }
-
-  if (event.httpMethod !== "POST") return json(405, { error: "Method not allowed. Use POST or GET." });
 
   let payload;
   try { payload = JSON.parse(event.body || "{}"); }
@@ -128,14 +99,11 @@ exports.handler = async (event) => {
   if (!activity) return json(400, { error: "Unknown demo activity. Only the seeded Journal activities can be generated." });
 
   try {
-    const [imageJob, reflection] = await Promise.all([startImage(apiKey, activity), generateReflection(apiKey, activity)]);
-    return json(200, {
-      activityId: payload.activityId,
-      reflection,
-      image: imageJob.image || null,
-      interactionId: imageJob.jobId || null,
-      imageStatus: imageJob.status || "completed"
-    });
+    const [image, reflection] = await Promise.all([
+      generateImage(apiKey, activity),
+      generateReflection(apiKey, activity)
+    ]);
+    return json(200, { activityId: payload.activityId, reflection, image });
   } catch (error) {
     console.error("Demo Journal generation failed:", error);
     return json(502, { error: error?.message || "Could not generate this demo Journal entry." });

@@ -24,6 +24,7 @@ export const uiState = {
 // appState keep working after data is deleted.
 export function resetAppState() {
   delete appState.generatedActivity;
+  delete appState.demoJournalSeedAnchor;
   delete appState.onboarded;
   Object.assign(appState, {
     profile: structuredClone(DEFAULT_PROFILE),
