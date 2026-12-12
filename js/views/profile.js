@@ -12,6 +12,4 @@ export function renderProfile() {
   $("#targetSlider").value = appState.profile.weeklyTarget;
   $("#targetValue").textContent = appState.profile.weeklyTarget;
   $("#profileDuration").textContent = `${appState.profile.minDuration}–${appState.profile.maxDuration} minutes`;
-  const seedButton = $("#seedJournal");
-  if (seedButton) seedButton.hidden = !appState.testingProfile;
 }
