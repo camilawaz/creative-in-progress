@@ -57,3 +57,10 @@ A aplicação inclui um perfil de teste e atalhos para facilitar a validação d
 ## Autor
 
 Criado por [Camila Waz](https://github.com/camilawaz), Senior Product Designer.
+
+
+## AI-generated demo Journal entries
+
+The testing profile can populate the Journal with three demo entries based on the archived seeded activities. Each entry receives a generated visual reference and a short AI-written reflection. The entries are stored locally in IndexedDB and labelled as AI demos; they are removed when a real onboarding profile is completed.
+
+The feature uses the existing `GEMINI_API_KEY` server-side environment variable. Image generation uses Gemini Nano Banana 2.1 through the Interactions API. No API key is exposed to the browser.

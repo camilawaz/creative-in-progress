@@ -159,7 +159,7 @@
       <!-- READ-ONLY JOURNAL DETAIL -->
       <section class="view" id="detailView" aria-labelledby="detailTitle">
         <button class="back-link" type="button" data-view="journal"><svg class="icon" aria-hidden="true"><use href="#icon-arrow-left"></use></svg> Back to journal</button>
-        <div class="eyebrow">Completed activity</div>
+        <div class="eyebrow" id="detailEyebrow">Completed activity</div>
         <h1 class="serif activity-title" id="detailTitle"></h1>
         <p class="subtle" id="detailDate"></p>
         <div class="card submission-card">
@@ -217,9 +217,11 @@
         <section class="card profile-card">
           <p>Your activities, uploaded artwork and reflections are stored in this browser. They are not uploaded to a server. Clearing browser data can permanently remove them.</p>
           <div class="profile-actions">
+            <button class="button" id="seedJournal" type="button" hidden>Generate demo Journal entries</button>
             <button class="button outline" id="redoOnboarding">Redo onboarding</button>
             <button class="button outline" id="deleteAllData">Delete all app data</button>
           </div>
+          <p class="subtle" id="seedJournalStatus" aria-live="polite"></p>
         </section>
       </section>
     </main>

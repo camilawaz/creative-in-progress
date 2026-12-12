@@ -10,6 +10,7 @@ import { renderProfile } from "./views/profile.js";
 import { removeSelectedImage, processImage, openReview, confirmSubmission } from "./views/submission.js";
 import { openOnboarding, useTestingProfile } from "./views/onboarding.js";
 import { DEFAULT_PROFILE } from "./config.js";
+import { seedTestingJournal } from "./views/seeded-journal.js";
 
 function bindEvents() {
   $$("[data-view]").forEach(button => {
@@ -42,6 +43,8 @@ function bindEvents() {
   $("#editSubmission").addEventListener("click", () => $("#reviewDialog").close());
   $("#confirmSubmission").addEventListener("click", confirmSubmission);
   $("#regenerateActivity").addEventListener("click", generateActivity);
+  $("#seedJournal").addEventListener("click", () => seedTestingJournal());
+  window.addEventListener("testing-profile-ready", () => seedTestingJournal({ silent: true }));
 
   $$(".filter-button").forEach(button => {
     button.addEventListener("click", () => {
@@ -125,14 +128,17 @@ async function initialise() {
   if (forceOnboarding) {
     // ?onboarding=1 — force the real first-run wizard, even if a profile exists.
     appState.onboarded = false;
+    appState.testingProfile = false;
   } else if (forceTest) {
     // ?test=1 — always use the testing profile and skip onboarding.
     appState.profile = structuredClone(DEFAULT_PROFILE);
     appState.onboarded = true;
+    appState.testingProfile = true;
   } else if (appState.onboarded !== true && isPreviewEnvironment()) {
     // On localhost and deploy previews, skip onboarding with the testing profile.
     appState.profile = structuredClone(DEFAULT_PROFILE);
     appState.onboarded = true;
+    appState.testingProfile = true;
   }
 
   $("#todayLabel").textContent = new Date().toLocaleDateString(undefined, {
@@ -155,6 +161,8 @@ async function initialise() {
   } catch (error) {
     console.error(error);
   }
+
+  if (appState.testingProfile) seedTestingJournal({ silent: true });
 }
 
 bindEvents();

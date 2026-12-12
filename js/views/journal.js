@@ -11,7 +11,7 @@ export function journalItemHTML(entry) {
     <div>
       <h3>${escapeHTML(entry.title)}</h3>
       <p>${escapeHTML(entry.reflection || "A creative session documented.")}</p>
-      <span class="journal-date">${icon("calendar-blank")} ${formatDate(entry.date)}</span>
+      <span class="journal-date">${icon("calendar-blank")} ${formatDate(entry.date)} ${entry.isDemo ? '<span class="tag">AI demo</span>' : ""}</span>
     </div>
     <button class="bookmark-button" type="button" data-favourite="${escapeHTML(entry.id)}" aria-label="Toggle favourite">${icon(appState.favourites.includes(entry.id) ? "bookmark-simple-fill" : "bookmark-simple")}</button>
   </article>`;
@@ -68,6 +68,7 @@ export async function openEntry(entryId) {
   uiState.activeEntryId = entryId;
   $("#detailTitle").textContent = entry.title;
   $("#detailDate").textContent = `Completed ${formatDate(entry.date)}`;
+  $("#detailEyebrow").textContent = entry.isDemo ? "AI-generated demo entry" : "Completed activity";
   $("#detailReflection").textContent = entry.reflection || "No reflection was added.";
   $("#detailGoal").textContent = entry.goal;
   $("#detailSteps").innerHTML = (entry.steps || []).map(step => `<li>${escapeHTML(step)}</li>`).join("");
@@ -75,6 +76,7 @@ export async function openEntry(entryId) {
     if (uiState.currentImageUrl) URL.revokeObjectURL(uiState.currentImageUrl);
     uiState.currentImageUrl = URL.createObjectURL(entry.image);
     $("#detailImage").src = uiState.currentImageUrl;
+    $("#detailImage").alt = entry.isDemo ? "AI-generated visual reference for this demo activity" : "Submitted artwork";
     $("#detailImage").classList.remove("hidden");
   } else {
     $("#detailImage").classList.add("hidden");
