@@ -7,11 +7,11 @@ export function journalItemHTML(entry) {
   const imageUrl = entry.image ? URL.createObjectURL(entry.image) : "";
   // Each generated object URL is revoked on the next render.
   return `<article class="journal-item" data-entry-id="${escapeHTML(entry.id)}">
-    <div class="journal-thumb">${imageUrl ? `<img src="${imageUrl}" alt="">` : `<span class="thumb-placeholder">${icon("image")}</span>`}</div>
+    <button class="journal-thumb journal-thumb-button" type="button" data-expand-image="${escapeHTML(entry.id)}" aria-label="Expand image">${imageUrl ? `<img src="${imageUrl}" alt="">` : `<span class="thumb-placeholder">${icon("image")}</span>`}</button>
     <div>
       <h3>${escapeHTML(entry.title)}</h3>
       <p>${escapeHTML(entry.reflection || "A creative session documented.")}</p>
-      <span class="journal-date">${icon("calendar-blank")} ${formatDate(entry.date)} ${entry.isDemo ? '<span class="tag">Demo</span>' : ""}</span>
+      <span class="journal-date">${icon("calendar-blank")} ${formatDate(entry.date)}</span>
     </div>
     <button class="bookmark-button" type="button" data-favourite="${escapeHTML(entry.id)}" aria-label="Toggle favourite">${icon(appState.favourites.includes(entry.id) ? "bookmark-simple-fill" : "bookmark-simple")}</button>
   </article>`;
@@ -20,11 +20,11 @@ export function journalItemHTML(entry) {
 export function bindJournalItemActions(container) {
   container.querySelectorAll("[data-entry-id]").forEach(item => {
     item.addEventListener("click", event => {
-      if (event.target.closest("[data-favourite]")) return;
+      if (event.target.closest("[data-favourite], [data-expand-image]")) return;
       openEntry(item.dataset.entryId);
     });
   });
-  container.querySelectorAll("[data-favourite]").forEach(button => {
+  container.querySelectorAll("[data-expand-image]").forEach(button => {\n    button.addEventListener("click", event => { event.stopPropagation(); openImageLightbox(button.dataset.expandImage); });\n  });\n  container.querySelectorAll("[data-favourite]").forEach(button => {
     button.addEventListener("click", async event => {
       event.stopPropagation();
       const id = button.dataset.favourite;
@@ -68,7 +68,7 @@ export async function openEntry(entryId) {
   uiState.activeEntryId = entryId;
   $("#detailTitle").textContent = entry.title;
   $("#detailDate").textContent = `Completed ${formatDate(entry.date)}`;
-  $("#detailEyebrow").textContent = entry.isDemo ? "Demo Journal entry" : "Completed activity";
+  $("#detailEyebrow").textContent = "Completed activity";
   $("#detailReflection").textContent = entry.reflection || "No reflection was added.";
   $("#detailGoal").textContent = entry.goal;
   $("#detailSteps").innerHTML = (entry.steps || []).map(step => `<li>${escapeHTML(step)}</li>`).join("");
@@ -76,8 +76,8 @@ export async function openEntry(entryId) {
     if (uiState.currentImageUrl) URL.revokeObjectURL(uiState.currentImageUrl);
     uiState.currentImageUrl = URL.createObjectURL(entry.image);
     $("#detailImage").src = uiState.currentImageUrl;
-    $("#detailImage").alt = entry.isDemo ? "Demo artwork" : "Submitted artwork";
-    $("#detailImage").classList.remove("hidden");
+    $("#detailImage").alt = "Submitted artwork";
+    $("#detailImage").classList.remove("hidden");\n    $("#detailImage").onclick = () => openImageLightbox(entryId);
   } else {
     $("#detailImage").classList.add("hidden");
   }
@@ -86,3 +86,4 @@ export async function openEntry(entryId) {
   $$(".nav-button").forEach(button => button.classList.toggle("active", button.dataset.view === "journal"));
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
+\nexport function openImageLightbox(entryId) {\n  const entry = appState.completed.find(item => item.id === entryId);\n  if (!entry || !entry.image) return;\n  const dialog = $("#imageLightbox"); const image = $("#imageLightboxContent");\n  if (uiState.lightboxImageUrl) URL.revokeObjectURL(uiState.lightboxImageUrl);\n  uiState.lightboxImageUrl = URL.createObjectURL(entry.image); image.src = uiState.lightboxImageUrl; image.alt = entry.title || "Journal artwork";\n  if (!dialog.open) dialog.showModal();\n}\n\nexport function bindImageLightbox() {\n  const dialog = $("#imageLightbox");\n  $("#closeImageLightbox")?.addEventListener("click", () => dialog.close());\n  dialog?.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });\n  dialog?.addEventListener("close", () => { $("#imageLightboxContent").removeAttribute("src"); if (uiState.lightboxImageUrl) URL.revokeObjectURL(uiState.lightboxImageUrl); uiState.lightboxImageUrl = null; });\n}\n
