@@ -12,6 +12,7 @@ export function renderActivity() {
   const activity = currentActivity();
   const hasActivity = Boolean(activity);
   $("#activityEmptyState").hidden = hasActivity;
+  $("#activityView > .back-link").hidden = !hasActivity;
   $("#activityContent").hidden = !hasActivity;
   $("#submissionPanel").classList.add("hidden");
   $("#regenerateActivity")?.classList.toggle("hidden", !hasActivity);
