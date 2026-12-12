@@ -36,7 +36,7 @@ export async function seedTestingJournal({ silent = false } = {}) {
   if (!appState.testingProfile) return;
   try {
     const response = await fetch(CONTENT_URL);
-    if (!response.ok) throw new Error("Could not load the demo Journal content.");
+    if (!response.ok) throw new Error("Could not load the Journal content.");
     const data = await response.json();
 
     // Refresh only the seeded records so their dates always reflect the
@@ -55,11 +55,11 @@ export async function seedTestingJournal({ silent = false } = {}) {
     renderRecentWork();
     renderHome();
     const status = $("#seedJournalStatus");
-    if (status) status.textContent = "Three demo entries are included. Their dates update automatically.";
+    if (status) status.textContent = "Your recent creative sessions are ready in the Journal.";
   } catch (error) {
-    console.error("Could not load static demo Journal content:", error);
+    console.error("Could not load static Journal content:", error);
     const status = $("#seedJournalStatus");
-    if (status) status.textContent = "Demo Journal content could not be loaded. Check the static assets.";
-    if (!silent) showToast("Could not load the demo Journal content.");
+    if (status) status.textContent = "Journal history could not be loaded. Check the static assets.";
+    if (!silent) showToast("Could not load the Journal content.");
   }
 }
