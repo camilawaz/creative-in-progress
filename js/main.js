@@ -5,14 +5,14 @@ import { readSavedState, writeSavedState, deleteSavedState } from "./storage.js"
 import { navigate } from "./navigation.js";
 import { renderHome } from "./views/home.js";
 import { renderActivity, generateActivity, showActivityLoader } from "./views/activity.js";
-import { renderJournal } from "./views/journal.js";
+import { renderJournal, bindImageLightbox } from "./views/journal.js";
 import { renderProfile } from "./views/profile.js";
 import { removeSelectedImage, processImage, openReview, confirmSubmission } from "./views/submission.js";
 import { openOnboarding, useTestingProfile } from "./views/onboarding.js";
 import { DEFAULT_PROFILE } from "./config.js";
 import { seedTestingJournal } from "./views/seeded-journal.js";
 
-function bindEvents() {
+function bindEvents() {\n  bindImageLightbox();
   $$("[data-view]").forEach(button => {
     button.addEventListener("click", () => {
       const view = button.dataset.view;
