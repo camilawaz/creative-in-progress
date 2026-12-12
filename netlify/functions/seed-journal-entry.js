@@ -48,7 +48,7 @@ async function generateImage(apiKey, activity) {
       contents: [{ role: "user", parts: [{ text: activity.visualPrompt }] }],
       generationConfig: {
         responseModalities: ["TEXT", "IMAGE"],
-        imageConfig: { aspectRatio: "4:5", imageSize: "1K" }
+        imageConfig: { aspectRatio: "4:5" }
       }
     })
   });
