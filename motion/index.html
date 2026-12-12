@@ -1,1 +1,225 @@
-
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f7">
+  <title>Creative In Progress | Promo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <style>
+    :root{--paper:#f7f7f7;--ink:#171717;--pink:#f3319b;--blue:#1749f5;--yellow:#ffca19;--lime:#d6f21b}
+    *{box-sizing:border-box}
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--paper);color:var(--ink);font-family:Inter,Arial,sans-serif}
+    .stage{position:relative;width:100vw;height:100vh;min-height:520px;overflow:hidden;background:var(--paper);isolation:isolate}
+    .grain{position:absolute;inset:0;pointer-events:none;opacity:.13;z-index:8;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E")}
+    .topline{position:absolute;z-index:12;left:5vw;right:5vw;top:4.2vh;display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+    .wordmark{display:flex;align-items:center;gap:10px;letter-spacing:-.04em;text-transform:none;font-size:14px}
+    .mark{width:28px;height:28px;background:var(--pink);border-radius:9px;display:grid;place-items:center;color:white;transform:rotate(-8deg);font-size:19px}
+    .topline .edition{color:#777}
+    .copy{position:absolute;z-index:10;left:8vw;top:25%;width:40%;max-width:570px}
+    .eyebrow{font-size:12px;line-height:1.2;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);margin-bottom:20px}
+    h1{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(48px,6.6vw,96px);line-height:.91;letter-spacing:-.065em;font-weight:800;margin:0 0 22px}
+    .copy p{font-size:clamp(16px,1.45vw,21px);line-height:1.45;max-width:440px;margin:0;color:#494949}
+    .accent{color:var(--pink)}
+    .phone-wrap{position:absolute;z-index:5;right:11%;top:10%;width:min(35vw,430px);height:min(78vh,850px);min-width:290px;min-height:540px;display:flex;justify-content:center;align-items:center;transform:rotate(3deg)}
+    .phone{width:100%;height:100%;padding:10px;border-radius:48px;background:#171717;box-shadow:0 35px 90px #17171730,0 8px 20px #17171720;position:relative}
+    .phone:before{content:"";position:absolute;z-index:4;top:12px;left:50%;transform:translateX(-50%);width:88px;height:19px;border-radius:20px;background:#171717}
+    .screen{width:100%;height:100%;overflow:hidden;border-radius:39px;background:#f7f7f7;position:relative}
+    .app{width:100%;height:100%;border:0;display:block;background:#f7f7f7}
+    .phone-shadow{position:absolute;z-index:-1;width:90%;height:20%;bottom:-6%;left:5%;border-radius:50%;background:#17171720;filter:blur(30px)}
+    .float-shape{position:absolute;z-index:1;pointer-events:none}
+    .shape-pink{width:130px;height:130px;border-radius:43% 57% 63% 37%;background:var(--pink);left:48%;top:13%;transform:rotate(24deg)}
+    .shape-blue{width:95px;height:95px;border:17px solid var(--blue);border-radius:50%;left:48%;bottom:12%}
+    .shape-yellow{width:58px;height:58px;background:var(--yellow);border-radius:18px;right:7%;top:49%;transform:rotate(18deg)}
+    .bottomline{position:absolute;z-index:12;left:5vw;right:5vw;bottom:4vh;display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:700;color:#777;letter-spacing:.06em}
+    .progress{height:3px;background:#dedede;position:absolute;z-index:14;left:0;right:0;bottom:0}
+    .progress span{display:block;width:0;height:100%;background:var(--pink)}
+    .intro,.final{position:absolute;z-index:20;inset:0;background:var(--pink);display:flex;align-items:center;justify-content:center;text-align:center;padding:7vw}
+    .intro .logo,.final .logo{display:flex;align-items:center;justify-content:center;gap:18px;margin-bottom:34px}
+    .intro .brandmark,.final .brandmark{width:60px;height:60px;border-radius:19px;background:white;color:var(--pink);display:grid;place-items:center;font-size:38px;transform:rotate(-8deg)}
+    .intro .brandname,.final .brandname{font-family:"Bricolage Grotesque";font-weight:800;font-size:28px;line-height:.88;letter-spacing:-.06em;text-align:left;color:white}
+    .intro h2,.final h2{font-family:"Bricolage Grotesque";font-size:clamp(48px,8vw,112px);line-height:.9;letter-spacing:-.07em;margin:0;color:white}
+    .intro p,.final p{color:#fff;font-size:clamp(15px,1.5vw,20px);margin:22px auto 0;max-width:570px;line-height:1.45}
+    .intro .orbit{position:absolute;width:40vw;height:40vw;border:1px solid #ffffff50;border-radius:50%;right:-10vw;top:-18vw}
+    .intro .orbit:after{content:"";position:absolute;width:16vw;height:16vw;background:var(--yellow);border-radius:50%;right:3vw;bottom:1vw}
+    .final{background:var(--ink);flex-direction:column}
+    .final .brandmark{background:var(--pink);color:white}
+    .final .brandname{color:white}
+    .final .tagline{font-family:"Bricolage Grotesque";font-size:clamp(24px,3vw,42px);font-weight:700;letter-spacing:-.04em;color:var(--yellow);margin-top:30px}
+    .final .cta{margin-top:35px;background:var(--pink);color:white;border-radius:999px;padding:15px 25px;font-weight:800;font-size:14px;letter-spacing:.01em}
+    .controls{position:absolute;z-index:30;right:22px;bottom:20px;display:flex;gap:8px}
+    .controls button{border:1px solid #17171722;background:#ffffffdd;color:var(--ink);border-radius:999px;padding:9px 13px;font:700 11px Inter;cursor:pointer;backdrop-filter:blur(8px)}
+    .hint{position:absolute;z-index:30;left:22px;bottom:20px;background:#ffffffd9;border-radius:999px;padding:9px 13px;font-size:10px;color:#666;letter-spacing:.02em}
+    .blocked{display:none;position:absolute;z-index:25;inset:0;background:#f7f7f7;padding:34px;text-align:center;align-items:center;justify-content:center;flex-direction:column}
+    .blocked strong{font:800 26px "Bricolage Grotesque";margin-bottom:12px}
+    .blocked p{max-width:430px;line-height:1.5;color:#555}
+    .blocked a{color:var(--blue);font-weight:800}
+    @media(max-width:760px){
+      .topline{top:18px}.edition{display:none}
+      .copy{left:7vw;top:13%;width:86%;max-width:none}
+      h1{font-size:clamp(42px,11vw,72px);max-width:560px}
+      .copy p{font-size:15px;max-width:360px}
+      .phone-wrap{width:min(66vw,340px);height:54vh;min-width:250px;min-height:420px;right:9%;top:40%;transform:rotate(2deg)}
+      .shape-pink{width:75px;height:75px;left:8%;top:46%}
+      .shape-blue{width:58px;height:58px;border-width:11px;left:5%;bottom:7%}
+      .shape-yellow{width:38px;height:38px;right:5%;top:68%}
+      .bottomline{bottom:15px;font-size:9px}
+      .hint{display:none}.controls{right:12px;bottom:12px}
+      .phone{border-radius:38px;padding:8px}.screen{border-radius:31px}
+    }
+    @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <div class="topline">
+      <div class="wordmark"><span class="mark">✳</span><span>Creative In Progress</span></div>
+      <span class="edition">A little more room to create</span>
+    </div>
+    <div class="float-shape shape-pink"></div><div class="float-shape shape-blue"></div><div class="float-shape shape-yellow"></div>
+    <section class="copy" id="copy">
+      <div class="eyebrow" id="eyebrow">Make space for creativity</div>
+      <h1 id="headline">E se a criatividade fizesse parte da tua <span class="accent">rotina?</span></h1>
+      <p id="subcopy">Pequenos momentos para explorar ideias, experimentar e criar ao teu ritmo.</p>
+    </section>
+    <div class="phone-wrap" id="phoneWrap">
+      <div class="phone"><div class="screen">
+        <iframe class="app" id="appFrame" title="Creative In Progress app preview" src="/?test=1" allow="clipboard-read; clipboard-write"></iframe>
+      </div></div><div class="phone-shadow"></div>
+    </div>
+    <div class="bottomline"><span>CREATE · EXPLORE · REFLECT</span><span id="sceneNumber">01 / 06</span></div>
+    <div class="progress"><span id="progressBar"></span></div>
+    <div class="intro" id="intro">
+      <div class="orbit"></div><div>
+        <div class="logo"><span class="brandmark">✳</span><span class="brandname">Creative<br>In Progress</span></div>
+        <h2>Make room<br>to create.</h2>
+        <p>Atividades criativas personalizadas que se ajustam à tua rotina.</p>
+      </div>
+    </div>
+    <div class="final" id="final" style="display:none">
+      <div class="logo"><span class="brandmark">✳</span><span class="brandname">Creative<br>In Progress</span></div>
+      <h2>O teu próximo<br>impulso criativo.</h2>
+      <p>Cria. Regista. Continua.</p>
+      <div class="tagline">A criatividade começa com um pequeno passo.</div>
+      <div class="cta">Descobre o teu próximo impulso criativo</div>
+    </div>
+    <div class="blocked" id="blocked">
+      <strong>O preview da app não carregou aqui.</strong>
+      <p>O browser pode estar a bloquear a incorporação da aplicação. Abre a app numa nova janela e confirma se está acessível.</p>
+      <a href="/?test=1" target="_blank" rel="noopener">Abrir Creative In Progress</a>
+    </div>
+    <div class="hint">Preview com a interface real da aplicação · perfil de teste</div>
+    <div class="controls"><button id="restart">↻ Restart</button><button id="pause">Ⅱ Pause</button><button id="openApp">Open app ↗</button></div>
+    <div class="grain"></div>
+  </main>
+  <script>
+    (() => {
+      const frame = document.getElementById('appFrame');
+      const intro = document.getElementById('intro');
+      const finalScene = document.getElementById('final');
+      const copy = document.getElementById('copy');
+      const phone = document.getElementById('phoneWrap');
+      const bar = document.querySelector('#progressBar');
+      const pauseButton = document.getElementById('pause');
+      const blocked = document.getElementById('blocked');
+      let timeline;
+      let paused = false;
+      const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+      const appDoc = () => {
+        try { return frame.contentDocument; } catch (_) { return null; }
+      };
+      const clickApp = selector => {
+        const doc = appDoc();
+        const button = doc && doc.querySelector(selector);
+        if (button) button.click();
+        return Boolean(button);
+      };
+      const setCopy = (eyebrow, headline, subcopy, number) => {
+        document.getElementById('eyebrow').textContent = eyebrow;
+        document.getElementById('headline').innerHTML = headline;
+        document.getElementById('subcopy').textContent = subcopy;
+        document.getElementById('sceneNumber').textContent = number + ' / 06';
+      };
+      const showCopy = () => gsap.fromTo(copy,{y:28,opacity:0},{y:0,opacity:1,duration:.65,ease:'power3.out'});
+      const waitForActivity = async () => {
+        for (let i=0;i<35;i++) {
+          const doc = appDoc();
+          const title = doc && doc.querySelector('#activityTitle');
+          const loader = doc && doc.querySelector('#activityLoader');
+          if (title && title.textContent.trim() && title.textContent.trim() !== 'Ready when you are' && loader && loader.classList.contains('is-hidden')) return true;
+          await wait(400);
+        }
+        return false;
+      };
+      async function play() {
+        if (!window.gsap) {
+          document.getElementById('headline').textContent = 'E se a criatividade fizesse parte da tua rotina?';
+          return;
+        }
+        if (timeline) timeline.kill();
+        paused = false; pauseButton.textContent = 'Ⅱ Pause';
+        gsap.set([intro,finalScene],{autoAlpha:0});
+        gsap.set(intro,{autoAlpha:1});
+        gsap.set(finalScene,{display:'none',autoAlpha:0});
+        gsap.set(phone,{y:35,opacity:0,rotation:7});
+        gsap.set(copy,{y:25,opacity:0});
+        gsap.set(bar,{width:'0%'});
+        await wait(2300);
+        gsap.to(intro,{autoAlpha:0,duration:.7});
+        await wait(650);
+        gsap.to(phone,{y:0,opacity:1,rotation:3,duration:1,ease:'power3.out'});
+        setCopy('Make space for creativity','E se a criatividade fizesse parte da tua <span class="accent">rotina?</span>','Pequenos momentos para explorar ideias, experimentar e criar ao teu ritmo.','01');
+        showCopy();
+        gsap.to(bar,{width:'18%',duration:5,ease:'none'});
+        await wait(5000);
+        setCopy('Sem pressão, sem página em branco','Falta de tempo ou de <span class="accent">ideias?</span>','Começa com uma proposta que respeita os teus interesses, materiais e disponibilidade.','02');
+        showCopy(); gsap.to(phone,{rotation:-2,x:-18,duration:.7,ease:'power2.inOut'});
+        gsap.to(bar,{width:'34%',duration:4.5,ease:'none'});
+        await wait(4500);
+        setCopy('Uma ideia para começar','Atividades criativas <span class="accent">personalizadas.</span>','A aplicação transforma o teu perfil criativo numa atividade prática, com passos e materiais.','03');
+        showCopy();
+        clickApp('#startToday');
+        gsap.to(phone,{rotation:2,x:0,duration:.7,ease:'power2.inOut'});
+        gsap.to(bar,{width:'53%',duration:7,ease:'none'});
+        await waitForActivity();
+        await wait(2200);
+        setCopy('O teu processo, num só lugar','Cria. <span class="accent">Regista.</span> Aprende.','Guarda o que fizeste, acrescenta uma reflexão e acompanha as tuas descobertas.','04');
+        showCopy();
+        clickApp('.bottom-nav [data-view="journal"]');
+        gsap.to(phone,{rotation:-1,x:14,duration:.7,ease:'power2.inOut'});
+        gsap.to(bar,{width:'72%',duration:5.5,ease:'none'});
+        await wait(5500);
+        setCopy('A criatividade ganha continuidade','Cada sessão conta para o teu <span class="accent">progresso.</span>','Um registo simples ajuda-te a olhar para trás e perceber até onde chegaste.','05');
+        showCopy();
+        clickApp('.bottom-nav [data-view="home"]');
+        gsap.to(phone,{rotation:1,x:0,duration:.7,ease:'power2.inOut'});
+        gsap.to(bar,{width:'88%',duration:4.5,ease:'none'});
+        await wait(4500);
+        gsap.to([copy,phone],{opacity:0,y:-18,duration:.6,ease:'power2.in'});
+        await wait(550);
+        gsap.set(finalScene,{display:'flex',autoAlpha:0});
+        gsap.to(finalScene,{autoAlpha:1,duration:.9});
+        gsap.to(bar,{width:'100%',duration:1,ease:'none'});
+        await wait(7000);
+      }
+      frame.addEventListener('load', () => {
+        setTimeout(() => {
+          const doc = appDoc();
+          if (!doc || !doc.querySelector('#homeView')) blocked.style.display='flex';
+        },2200);
+      });
+      document.getElementById('restart').addEventListener('click',()=>play());
+      pauseButton.addEventListener('click',()=>{
+        paused=!paused;
+        if (paused) { gsap.globalTimeline.pause(); pauseButton.textContent='▶ Resume'; }
+        else { gsap.globalTimeline.resume(); pauseButton.textContent='Ⅱ Pause'; }
+      });
+      document.getElementById('openApp').addEventListener('click',()=>window.open('/?test=1','_blank','noopener'));
+      play();
+    })();
+  </script>
+</body>
+</html>
