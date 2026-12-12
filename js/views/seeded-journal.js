@@ -42,7 +42,7 @@ export async function seedTestingJournal({ silent = false } = {}) {
     // Refresh only the seeded records so their dates always reflect the
     // previous three local calendar days. Preserve favourites and user entries.
     for (let index = 0; index < data.entries.length; index++) {
-      const entry = await loadEntry(data.entries[index], index + 3);
+      const entry = await loadEntry(data.entries[index], 3 - index);
       const existingIndex = appState.completed.findIndex(item => item.id === entry.id);
       if (existingIndex < 0) appState.completed.push(entry);
       else {
