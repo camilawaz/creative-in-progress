@@ -93,6 +93,15 @@
       <!-- ACTIVITY VIEW -->
       <section class="view" id="activityView" aria-labelledby="activityTitle">
         <button class="back-link" type="button" data-view="home"><svg class="icon" aria-hidden="true"><use href="#icon-arrow-left"></use></svg> Back home</button>
+        <div class="hero activity-empty-state" id="activityEmptyState" hidden>
+          <div class="hero-content">
+            <span class="eyebrow">A fresh start</span>
+            <h1 class="serif">Ready to make something?</h1>
+            <p>Your activity for today is waiting. Generate one that fits your creative goals and materials.</p>
+            <button class="button" id="viewTodaysActivity" type="button">View today's activity <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
+          </div>
+        </div>
+        <div id="activityContent">
         <div class="activity-layout">
           <div>
             <h1 class="serif activity-title" id="activityTitle">Ready when you are</h1>
@@ -121,6 +130,7 @@
               <button class="button lime" style="width:100%; margin-top:8px" id="startSubmission">Add your creation <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
             </div>
           </aside>
+        </div>
         </div>
 
         <!-- Submission form: image is required; reflection is optional. -->
