@@ -63,4 +63,4 @@ Criado por [Camila Waz](https://github.com/camilawaz), Senior Product Designer.
 
 The testing profile can populate the Journal with three demo entries based on the archived seeded activities. Each entry receives a generated visual reference and a short AI-written reflection. The entries are stored locally in IndexedDB and labelled as AI demos; they are removed when a real onboarding profile is completed.
 
-The feature uses the existing `GEMINI_API_KEY` server-side environment variable. Image generation uses Gemini Nano Banana 2.1 through the Interactions API. No API key is exposed to the browser.
+The feature uses the existing `GEMINI_API_KEY` server-side environment variable. Image generation uses Gemini 2.5 Flash Image through the Gemini API. No API key is exposed to the browser.
