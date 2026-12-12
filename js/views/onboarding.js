@@ -243,7 +243,6 @@ async function commitAndEnter() {
 
 function finishOnboarding() {
   appState.testingProfile = false;
-  delete appState.demoJournalSeedAnchor;
   appState.completed = appState.completed.filter(entry => !entry.isDemo);
   appState.favourites = appState.favourites.filter(id => !String(id).startsWith("demo-"));
   appState.profile = {
