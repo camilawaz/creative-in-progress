@@ -93,6 +93,15 @@
       <!-- ACTIVITY VIEW -->
       <section class="view" id="activityView" aria-labelledby="activityTitle">
         <button class="back-link" type="button" data-view="home"><svg class="icon" aria-hidden="true"><use href="#icon-arrow-left"></use></svg> Back home</button>
+        <div class="hero activity-empty-state" id="activityEmptyState" hidden>
+          <div class="hero-content">
+            <span class="eyebrow">A fresh start</span>
+            <h1 class="serif">Ready to make something?</h1>
+            <p>Your activity for today is waiting. Generate one that fits your creative goals and materials.</p>
+            <button class="button" id="viewTodaysActivity" type="button">View today's activity <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
+          </div>
+        </div>
+        <div id="activityContent">
         <div class="activity-layout">
           <div>
             <h1 class="serif activity-title" id="activityTitle">Ready when you are</h1>
@@ -103,20 +112,25 @@
               <span class="tag" id="activityCategory">AI activity</span>
             </div>
             <div class="goal-panel"><strong>Your creative goal</strong><span id="activityGoal"></span></div>
+            <section class="materials-panel" aria-labelledby="materialsTitle">
+              <div class="materials-heading">
+                <span class="eyebrow">Gather your tools</span>
+                <h2 id="materialsTitle">Materials you'll need</h2>
+              </div>
+              <div class="material-list" id="activityMaterials"></div>
+            </section>
             <h2>Try this</h2>
             <ol class="steps" id="activitySteps"></ol>
             <div id="activityExtra"></div>
           </div>
           <aside class="card activity-aside">
-            <div class="aside-art" aria-hidden="true"><span class="shape-a"></span><span class="shape-b"></span><span class="shape-c"></span></div>
             <div class="aside-content">
-              <h3>Materials you'll need</h3>
-              <div class="material-list" id="activityMaterials"></div>
-              <hr class="divider">
+              <span class="eyebrow">Ready when you are</span>
               <p class="subtle">Estimated time includes getting set up and making your work. There is no timer or time limit.</p>
               <button class="button lime" style="width:100%; margin-top:8px" id="startSubmission">Add your creation <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
             </div>
           </aside>
+        </div>
         </div>
 
         <!-- Submission form: image is required; reflection is optional. -->

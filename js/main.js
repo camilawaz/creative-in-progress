@@ -1,6 +1,6 @@
 // Entry point: wires up event listeners and initialises the app.
 import { $, $$, showToast } from "./utils.js";
-import { appState, uiState, resetAppState, hydrateAppState } from "./state.js";
+import { appState, uiState, resetAppState, hydrateAppState, currentActivity } from "./state.js";
 import { readSavedState, writeSavedState, deleteSavedState } from "./storage.js";
 import { navigate } from "./navigation.js";
 import { renderHome } from "./views/home.js";
@@ -29,9 +29,11 @@ function bindEvents() {
   $("#startToday").addEventListener("click", async () => {
     renderActivity();
     navigate("activity");
-    // Generate today's activity on first visit; otherwise show the saved one.
-    if (!appState.generatedActivity) await generateActivity();
+    // Home is the primary entry point: generate today's activity if needed.
+    // Direct navigation from the menu never starts generation automatically.
+    if (!currentActivity()) await generateActivity();
   });
+  $("#viewTodaysActivity").addEventListener("click", generateActivity);
 
   $("#startSubmission").addEventListener("click", () => {
     $("#submissionPanel").classList.remove("hidden");
