@@ -59,8 +59,7 @@ A aplicação inclui um perfil de teste e atalhos para facilitar a validação d
 Criado por [Camila Waz](https://github.com/camilawaz), Senior Product Designer.
 
 
-## AI-generated demo Journal entries
 
-The testing profile can populate the Journal with three demo entries based on the archived seeded activities. Each entry receives a generated visual reference and a short AI-written reflection. The entries are stored locally in IndexedDB and labelled as AI demos; they are removed when a real onboarding profile is completed.
+## Demo Journal content
 
-The feature uses the existing `GEMINI_API_KEY` server-side environment variable. Image generation uses Gemini 2.5 Flash Image through the Gemini API. No API key is exposed to the browser.
+The testing profile includes three static demo Journal entries based on the archived activities. Their artwork and reflections are committed under `assets/demo-journal/`. The frontend loads these files and assigns the entries to the previous three local calendar days whenever the testing profile is loaded. It refreshes only the three demo records, preserving other Journal entries and favourites. No AI generation or Gemini API request is made for demo Journal entries at runtime.
