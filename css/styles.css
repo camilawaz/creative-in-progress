@@ -659,6 +659,8 @@ html, body { max-width: 100%; overflow-x: clip; }
   #activityView::before { right: 2%; top: 16%; width: 180px; }
   #activityView::after { left: 3%; bottom: 12%; }
   .activity-aside { position: static; grid-row: auto; margin: 8px 0 20px; }
+  .app-shell { padding-bottom: 92px; }
+  .bottom-nav { bottom: 0; }
   .materials-panel { margin: 20px 0 26px; padding: 17px; }
   .materials-panel .material-list .tag { font-size: 13px; }
 }
