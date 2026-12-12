@@ -43,7 +43,6 @@ function bindEvents() {
   $("#editSubmission").addEventListener("click", () => $("#reviewDialog").close());
   $("#confirmSubmission").addEventListener("click", confirmSubmission);
   $("#regenerateActivity").addEventListener("click", generateActivity);
-  $("#seedJournal").addEventListener("click", () => seedTestingJournal());
   window.addEventListener("testing-profile-ready", () => seedTestingJournal({ silent: true }));
 
   $$(".filter-button").forEach(button => {
