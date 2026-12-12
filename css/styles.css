@@ -664,5 +664,16 @@ body.loader-active { overflow: hidden; }
     border: 1px solid var(--line); border-radius: 22px;
     box-shadow: 0 8px 28px rgba(0,0,0,.10);
   }
-  .onboarding-footer { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+  .onboarding {
+    padding-bottom: calc(104px + env(safe-area-inset-bottom));
+  }
+  .onboarding-footer {
+    position: sticky;
+    bottom: calc(78px + env(safe-area-inset-bottom));
+    z-index: 5;
+    background: var(--paper);
+    padding: 16px 0 12px;
+    margin-top: 20px;
+    box-shadow: 0 -12px 24px rgba(247,247,247,.94);
+  }
 }
