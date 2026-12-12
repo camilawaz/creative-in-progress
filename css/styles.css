@@ -580,3 +580,89 @@ body.loader-active { overflow: hidden; }
   .image-lightbox { width: 96vw; padding: 12px; }
   .image-lightbox img { max-height: calc(92vh - 60px); }
 }
+
+
+/* Activity page: make the abstract artwork part of the page canvas. */
+#activityView {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 190px 190px at 2% 12%, rgba(32, 78, 219, .12) 0 62%, transparent 63%),
+    radial-gradient(ellipse 150px 180px at 96% 26%, rgba(255, 190, 25, .17) 0 62%, transparent 63%),
+    radial-gradient(ellipse 130px 130px at 7% 76%, rgba(236, 53, 144, .12) 0 62%, transparent 63%),
+    radial-gradient(ellipse 190px 150px at 96% 88%, rgba(206, 232, 17, .15) 0 62%, transparent 63%);
+  background-repeat: no-repeat;
+}
+#activityView::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  width: clamp(180px, 28vw, 340px);
+  aspect-ratio: 1;
+  right: -5%;
+  top: 10%;
+  border: clamp(18px, 2.8vw, 30px) solid rgba(32, 78, 219, .14);
+  border-radius: 50%;
+  transform: rotate(-12deg);
+}
+#activityView::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  width: clamp(100px, 16vw, 190px);
+  aspect-ratio: 1;
+  left: -3%;
+  bottom: 9%;
+  border-radius: 38% 62% 55% 45%;
+  background: rgba(236, 53, 144, .10);
+  transform: rotate(22deg);
+}
+#activityView .activity-layout { position: relative; }
+#activityView .activity-layout > div:first-child { min-width: 0; }
+.materials-panel {
+  margin: 22px 0 28px;
+  padding: 20px 22px;
+  border: 1px solid rgba(190, 190, 190, .7);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, .76);
+  backdrop-filter: blur(9px);
+  box-shadow: 0 10px 28px rgba(30, 30, 30, .035);
+}
+.materials-heading { margin-bottom: 14px; }
+.materials-heading .eyebrow { display: block; margin-bottom: 5px; }
+.materials-heading h2 { margin: 0; font-size: clamp(21px, 2.5vw, 27px); letter-spacing: -.04em; }
+.materials-panel .material-list { gap: 8px; }
+.materials-panel .material-list .tag {
+  display: inline-flex; align-items: center;
+  min-height: 38px; padding: 7px 14px;
+  border: 1px solid rgba(190, 190, 190, .72);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .9);
+  color: #393733; font-size: 14px; line-height: 1.3;
+}
+.activity-aside { align-self: start; }
+.activity-aside .aside-content { padding: 24px; }
+.activity-aside .eyebrow { display: block; margin-bottom: 8px; }
+.activity-aside .subtle { line-height: 1.5; }
+@media (max-width: 760px) {
+  #activityView {
+    background-size: 145px 145px, 130px 150px, 100px 100px, 150px 120px;
+    background-position: -48px 80px, calc(100% + 45px) 310px, -38px 72%, calc(100% + 48px) 90%;
+  }
+  #activityView::before { right: -19%; top: 16%; opacity: .8; }
+  #activityView::after { left: -12%; bottom: 12%; }
+  .activity-aside { position: static; grid-row: auto; margin: 8px 0 20px; }
+  .materials-panel { margin: 20px 0 26px; padding: 17px; }
+  .materials-panel .material-list .tag { font-size: 13px; }
+  .app-shell { padding-bottom: 174px; }
+  .bottom-nav {
+    bottom: calc(78px + env(safe-area-inset-bottom));
+    left: 50%; right: auto; transform: translateX(-50%);
+    width: min(440px, calc(100% - 24px));
+    border: 1px solid var(--line); border-radius: 22px;
+    box-shadow: 0 8px 28px rgba(0,0,0,.10);
+  }
+  .onboarding-footer { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+}
