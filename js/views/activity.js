@@ -3,13 +3,18 @@
 // The browser sends the saved onboarding profile to the Netlify Function,
 // which adds the API key and asks Gemini for a new activity. The key never
 // reaches the client.
-import { $, escapeHTML, showToast, icon } from "../utils.js";
+import { $, escapeHTML, showToast, icon, localDateKey } from "../utils.js";
 import { appState, currentActivity } from "../state.js";
 import { writeSavedState } from "../storage.js";
 import { GENERATE_ENDPOINT } from "../config.js";
 
 export function renderActivity() {
   const activity = currentActivity();
+  const hasActivity = Boolean(activity);
+  $("#activityEmptyState").hidden = hasActivity;
+  $("#activityContent").hidden = !hasActivity;
+  $("#submissionPanel").classList.add("hidden");
+  $("#regenerateActivity")?.classList.toggle("hidden", !hasActivity);
 
   if (!activity) {
     $("#activityTitle").textContent = "Ready when you are";
@@ -125,6 +130,7 @@ export async function generateActivity() {
     const activity = normaliseGeneratedActivity(data?.activity);
     if (!activity) throw new Error("The generator returned an activity we could not read.");
 
+    activity.generatedOn = localDateKey();
     appState.generatedActivity = activity;
     const summary = [activity.title, activity.medium, activity.goal].filter(Boolean).join(", ");
     appState.recentActivities = [summary, ...(appState.recentActivities || [])].slice(0, 6);
