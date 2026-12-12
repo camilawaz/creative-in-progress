@@ -72,5 +72,7 @@ export function getStreak() {
 }
 
 export function currentActivity() {
-  return appState.generatedActivity || null;
+  const activity = appState.generatedActivity;
+  if (!activity || activity.generatedOn !== localDateKey()) return null;
+  return activity;
 }
